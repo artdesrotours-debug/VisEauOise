@@ -46,17 +46,43 @@ def score_coverage(n_params: int) -> int:
 
 def score_recency(last_date, today):
     """0-100 selon l'age (en jours) de la derniere mesure. `last_date` peut etre None."""
-    raise NotImplementedError
+    if last_date is None:
+        return 0
+    days = (today - last_date).days
+    if days >= 5 * 365:
+        return 0
+    if days >= 2 * 365:
+        return 40
+    if days >= 365:
+        return 70
+    if days >= 180:
+        return 90
+    return 100
 
 
 def score_regularity(active_months: int, total_months: int) -> int:
     """0-100 selon la part de mois actifs entre premiere et derniere mesure."""
-    raise NotImplementedError
+    if total_months <= 0:
+        return 0
+    ratio = active_months / total_months
+    if ratio < 0.20:
+        return 0
+    if ratio < 0.40:
+        return 40
+    if ratio < 0.60:
+        return 70
+    return 100
 
 
 def score_depth(years: float) -> int:
     """0-100 selon le nb d'annees entre premiere et derniere mesure."""
-    raise NotImplementedError
+    if years < 1:
+        return 0
+    if years < 3:
+        return 30
+    if years < 10:
+        return 70
+    return 100
 
 
 def composite_score(criteria_scores: dict, volume_value: int) -> int:

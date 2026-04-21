@@ -1,6 +1,6 @@
 """Tests pour viseauoise.dashboard.export_station_quality."""
 
-from datetime import datetime
+from datetime import datetime, timedelta as _td
 
 import pytest
 
@@ -48,3 +48,52 @@ class TestScoreCoverage:
     ])
     def test_coverage_boundaries(self, n, expected):
         assert score_coverage(n) == expected
+
+
+class TestScoreRecency:
+    def _days_ago(self, days):
+        return datetime(2026, 4, 21) - _td(days)
+
+    @pytest.mark.parametrize("days_ago,expected", [
+        (0, 100), (30, 100), (179, 100),
+        (180, 90), (300, 90), (364, 90),
+        (365, 70), (500, 70), (729, 70),
+        (730, 40), (1500, 40), (1824, 40),
+        (1825, 0), (3650, 0),
+    ])
+    def test_recency_boundaries(self, days_ago, expected):
+        today = datetime(2026, 4, 21)
+        last = today - _td(days_ago)
+        assert score_recency(last, today) == expected
+
+    def test_recency_none_returns_zero(self):
+        assert score_recency(None, datetime(2026, 4, 21)) == 0
+
+
+class TestScoreRegularity:
+    @pytest.mark.parametrize("active,total,expected", [
+        (0, 10, 0),
+        (1, 10, 0),    # 10%
+        (2, 10, 40),   # 20%
+        (3, 10, 40),   # 30%
+        (4, 10, 70),   # 40%
+        (5, 10, 70),   # 50%
+        (6, 10, 100),  # 60%
+        (10, 10, 100),
+    ])
+    def test_regularity_boundaries(self, active, total, expected):
+        assert score_regularity(active, total) == expected
+
+    def test_regularity_zero_total(self):
+        assert score_regularity(0, 0) == 0
+
+
+class TestScoreDepth:
+    @pytest.mark.parametrize("years,expected", [
+        (0, 0), (0.5, 0), (0.99, 0),
+        (1, 30), (2, 30), (2.99, 30),
+        (3, 70), (5, 70), (9.99, 70),
+        (10, 100), (20, 100),
+    ])
+    def test_depth_boundaries(self, years, expected):
+        assert score_depth(years) == expected
