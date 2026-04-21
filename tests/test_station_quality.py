@@ -247,3 +247,21 @@ class TestComputeStationQuality:
         # 3 mesures au total (Volume), mais recence calculee uniquement sur les dates valides
         assert result["criteria"]["volume"]["value"] == 3
         assert result["criteria"]["recency"]["value"] == "2025-06"
+
+    def test_all_dates_invalid_label_is_coherent(self):
+        # Des lignes existent mais aucune date n'est parseable : le label ne doit
+        # PAS dire "mesure de plus de 5 ans", sinon il contredit la value.
+        today = datetime(2026, 4, 21)
+        rows = [("", "Nitrates"), ("not-a-date", "Nitrates")]
+        df = _make_df(rows)
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        assert result["criteria"]["recency"]["value"] == "Aucune mesure"
+        assert result["criteria"]["recency"]["label"] == "Aucune date valide"
+        assert result["criteria"]["recency"]["score"] == 0
+
+    def test_empty_station_recency_label_is_coherent(self):
+        # Station vide : le label doit etre coherent (pas "> 5 ans").
+        today = datetime(2026, 4, 21)
+        df = _make_df([])
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        assert result["criteria"]["recency"]["label"] == "Aucune date valide"

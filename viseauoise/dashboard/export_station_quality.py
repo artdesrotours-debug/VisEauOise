@@ -206,7 +206,7 @@ def compute_station_quality(df: pd.DataFrame, today: datetime, official_params: 
             "recency": {
                 "value": recency_value_label,
                 "score": rec_s,
-                "label": _recency_label(rec_s),
+                "label": "Aucune date valide" if last_date is None else _recency_label(rec_s),
             },
             "regularity": {
                 "value": round(active_months / total_months, 2) if total_months else 0,
