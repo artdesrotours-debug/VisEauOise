@@ -97,3 +97,71 @@ class TestScoreDepth:
     ])
     def test_depth_boundaries(self, years, expected):
         assert score_depth(years) == expected
+
+
+class TestCompositeScore:
+    def test_all_max(self):
+        scores = {"volume": 100, "coverage": 100, "recency": 100,
+                  "regularity": 100, "depth": 100}
+        assert composite_score(scores, volume_value=10000) == 100
+
+    def test_all_zero(self):
+        scores = {"volume": 0, "coverage": 0, "recency": 0,
+                  "regularity": 0, "depth": 0}
+        assert composite_score(scores, volume_value=0) == 0
+
+    def test_weighted_average(self):
+        # 0.25*100 + 0.25*60 + 0.20*70 + 0.20*70 + 0.10*30 = 25+15+14+14+3 = 71
+        scores = {"volume": 100, "coverage": 60, "recency": 70,
+                  "regularity": 70, "depth": 30}
+        assert composite_score(scores, volume_value=6000) == 71
+
+    def test_volume_cap_applies_below_10_measurements(self):
+        # Avec peu de mesures, regularite peut etre artificiellement 100.
+        # On force le composite a ne pas depasser 19 (grade E).
+        scores = {"volume": 0, "coverage": 0, "recency": 100,
+                  "regularity": 100, "depth": 100}
+        assert composite_score(scores, volume_value=5) == 19
+
+    def test_volume_cap_not_applied_at_exactly_10(self):
+        scores = {"volume": 0, "coverage": 100, "recency": 100,
+                  "regularity": 100, "depth": 100}
+        # Sans cap : 0*0.25 + 100*0.75 = 75
+        assert composite_score(scores, volume_value=10) == 75
+
+
+class TestGrade:
+    @pytest.mark.parametrize("s,expected", [
+        (0, "E"), (19, "E"),
+        (20, "D"), (39, "D"),
+        (40, "C"), (59, "C"),
+        (60, "B"), (79, "B"),
+        (80, "A"), (100, "A"),
+    ])
+    def test_grade_boundaries(self, s, expected):
+        assert grade_from_score(s) == expected
+
+
+class TestStars:
+    @pytest.mark.parametrize("s,expected", [
+        (0, 0),
+        (1, 1), (19, 1),
+        (20, 2), (39, 2),
+        (40, 3), (59, 3),
+        (60, 4), (79, 4),
+        (80, 5), (100, 5),
+    ])
+    def test_stars_boundaries(self, s, expected):
+        assert stars_from_score(s) == expected
+
+
+class TestColor:
+    @pytest.mark.parametrize("s,expected", [
+        (0, "red"), (19, "red"),
+        (20, "red-light"), (39, "red-light"),
+        (40, "orange"), (59, "orange"),
+        (60, "green"), (79, "green"),
+        (80, "green-dark"), (100, "green-dark"),
+    ])
+    def test_color_boundaries(self, s, expected):
+        assert color_from_score(s) == expected

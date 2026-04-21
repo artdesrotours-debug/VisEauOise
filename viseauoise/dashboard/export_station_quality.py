@@ -87,19 +87,49 @@ def score_depth(years: float) -> int:
 
 def composite_score(criteria_scores: dict, volume_value: int) -> int:
     """Moyenne ponderee des 5 sous-scores. Plafonnee a 19 si volume_value < 10."""
-    raise NotImplementedError
+    raw = sum(WEIGHTS[k] * criteria_scores[k] for k in WEIGHTS)
+    result = round(raw)
+    if volume_value < 10:
+        return min(result, 19)
+    return result
 
 
 def grade_from_score(score: int) -> str:
     """A/B/C/D/E selon les seuils 80/60/40/20."""
-    raise NotImplementedError
+    if score >= 80:
+        return "A"
+    if score >= 60:
+        return "B"
+    if score >= 40:
+        return "C"
+    if score >= 20:
+        return "D"
+    return "E"
 
 
 def stars_from_score(score: int) -> int:
     """0..5 etoiles. 0 uniquement si score = 0 exact."""
-    raise NotImplementedError
+    if score == 0:
+        return 0
+    if score < 20:
+        return 1
+    if score < 40:
+        return 2
+    if score < 60:
+        return 3
+    if score < 80:
+        return 4
+    return 5
 
 
 def color_from_score(score: int) -> str:
     """'green-dark' / 'green' / 'orange' / 'red-light' / 'red'."""
-    raise NotImplementedError
+    if score >= 80:
+        return "green-dark"
+    if score >= 60:
+        return "green"
+    if score >= 40:
+        return "orange"
+    if score >= 20:
+        return "red-light"
+    return "red"
