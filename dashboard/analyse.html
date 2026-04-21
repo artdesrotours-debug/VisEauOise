@@ -386,6 +386,11 @@ select:focus { outline: none; border-color: var(--blue); }
 .quality-color-orange     { color: #F9AB00; }
 .quality-color-red-light  { color: #EA8600; }
 .quality-color-red        { color: #D93025; }
+.rk-table tbody tr { border-bottom: 1px solid rgba(0,0,0,.04); }
+.rk-table tbody tr:hover { background: rgba(14,77,100,.03); }
+.rk-table td { padding: 6px 8px; }
+.rk-table a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--text3); }
+.rk-table a:hover { color: var(--primary); }
 </style>
 </head>
 <body>
@@ -506,9 +511,10 @@ select:focus { outline: none; border-color: var(--blue); }
 <!-- PARAMÈTRES -->
 <div class="section" id="sec-parametres">
   <div class="card" style="margin-bottom:18px">
-    <div class="card-title">🏆 Classement des stations par nombre de paramètres mesurés</div>
-    <div style="font-size:.82rem;color:var(--text2);margin-bottom:12px">Ce classement identifie les stations les mieux suivies (plus de paramètres = meilleure couverture analytique).</div>
-    <div id="stationRanking" style="max-height:400px;overflow-y:auto"></div>
+    <div class="card-title">🏆 Classement des stations par indice de fiabilité</div>
+    <div style="font-size:.82rem;color:var(--text2);margin-bottom:12px">Score composite 0–100 basé sur 5 critères : volume de mesures, couverture des 32 paramètres, récence, régularité temporelle et profondeur historique.</div>
+    <input type="search" id="stationRankingSearch" placeholder="🔍 Rechercher une station…" style="width:100%;padding:8px 12px;margin-bottom:12px;border:1px solid var(--border,#ddd);border-radius:8px;font-size:.85rem">
+    <div id="stationRanking" style="max-height:520px;overflow-y:auto"></div>
   </div>
   <div class="card-title" style="margin-bottom:12px;font-size:1.05rem">📖 Fiches descriptives des 32 paramètres surveillés</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px" id="paramCardsGrid"></div>
@@ -1144,43 +1150,64 @@ function refreshMultiParam(){
 }
  
 // ══ SECTION 3 — PARAMÈTRES ═══════════════════════════════════════════
-function buildStationRanking(){
-  // Compter les paramètres distincts par station
-  const stParams={};
-  DATA.forEach(r=>{
-    const code=String(r.code_station),param=r.label_param;
-    if(!code||!param)return;
-    if(!stParams[code])stParams[code]={name:'',params:new Set()};
-    stParams[code].params.add(param);
-  });
-  // Récupérer les noms de station
-  const selStation=document.getElementById('selStation');
-  if(selStation){
-    Array.from(selStation.options).forEach(opt=>{
-      if(stParams[opt.value])stParams[opt.value].name=opt.textContent;
-    });
-  }
-  const TOTAL_PARAMS=Object.keys(PARAM_INFO).length;
-  const ranked=Object.entries(stParams).map(([code,d])=>({code,name:d.name||code,n:d.params.size,params:[...d.params].sort()})).sort((a,b)=>b.n-a.n);
-  const maxN=ranked.length?ranked[0].n:1;
-  let html='<table style="width:100%;border-collapse:collapse;font-size:.82rem">';
-  html+='<thead><tr style="border-bottom:2px solid var(--border);text-align:left"><th style="padding:8px 6px;width:40px">#</th><th style="padding:8px 6px">Station</th><th style="padding:8px 6px;width:80px;text-align:center">Paramètres</th><th style="padding:8px 6px;min-width:120px">Couverture</th></tr></thead><tbody>';
-  ranked.forEach((st,i)=>{
-    const pct=Math.round(st.n/TOTAL_PARAMS*100);
-    const barColor=pct>=75?'#52B788':pct>=50?'#4FC3F7':pct>=25?'#F4A261':'#E76F51';
-    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
-    const bg=i%2===0?'transparent':'rgba(0,0,0,0.015)';
-    html+=`<tr style="background:${bg};border-bottom:1px solid var(--border)" title="${st.params.join(', ')}">`;
-    html+=`<td style="padding:6px;font-weight:600;color:var(--text3)">${medal||i+1}</td>`;
-    html+=`<td style="padding:6px"><span style="font-weight:500">${st.name}</span> <span style="font-size:.7rem;color:var(--text3)">${st.code}</span></td>`;
-    html+=`<td style="padding:6px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums">${st.n}/${TOTAL_PARAMS}</td>`;
-    html+=`<td style="padding:6px"><div style="background:var(--border);border-radius:6px;height:8px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${barColor};border-radius:6px;transition:width .5s"></div></div></td>`;
-    html+=`</tr>`;
-  });
-  html+='</tbody></table>';
-  html+=`<div style="margin-top:10px;font-size:.72rem;color:var(--text3)">Total : ${ranked.length} stations · ${TOTAL_PARAMS} paramètres surveillés · Survolez une ligne pour voir les paramètres mesurés</div>`;
-  document.getElementById('stationRanking').innerHTML=html;
+function buildStationRanking(filter=''){
+  const host = document.getElementById('stationRanking');
+  if(!host) return;
+  const stations = window.__stations || [];
+  const q = (filter || '').trim().toLowerCase();
+  const rows = stations
+    .filter(s => !q || (s.nom || '').toLowerCase().includes(q) || (s.commune || '').toLowerCase().includes(q))
+    .map(s => {
+      const qd = QUALITY?.stations?.[s.code];
+      return { ...s, qd };
+    })
+    .sort((a,b) => (b.qd?.score ?? -1) - (a.qd?.score ?? -1));
+
+  if(rows.length === 0){ host.innerHTML = '<div class="no-data">Aucune station</div>'; return; }
+
+  const rowsHtml = rows.map((s, i) => {
+    const qd = s.qd;
+    if(!qd){
+      return `<tr class="rk-no-data"><td>${i+1}</td><td>${s.nom}</td><td colspan="6" style="color:var(--text3);font-style:italic">Indice non disponible</td></tr>`;
+    }
+    const stars = '★'.repeat(qd.stars) + '☆'.repeat(5 - qd.stars);
+    const cc = 'quality-color-' + qd.color;
+    const c = qd.criteria;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><a href="#" onclick="setActiveStation('${s.code}');return false">${s.nom}</a></td>
+      <td class="${cc}"><span class="stars">${stars}</span> <b>${qd.score}%</b></td>
+      <td>${c.volume.value}</td>
+      <td>${c.coverage.value}/32</td>
+      <td>${c.recency.value}</td>
+      <td>${Math.round((c.regularity.value||0)*100)}%</td>
+      <td>${c.depth.value} ans</td>
+    </tr>`;
+  }).join('');
+
+  host.innerHTML = `
+    <table class="rk-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid var(--border,#eee);color:var(--text2)">
+          <th style="padding:6px 8px">#</th>
+          <th style="padding:6px 8px">Station</th>
+          <th style="padding:6px 8px">Note</th>
+          <th style="padding:6px 8px">Volume</th>
+          <th style="padding:6px 8px">Params</th>
+          <th style="padding:6px 8px">Dernière</th>
+          <th style="padding:6px 8px">Régularité</th>
+          <th style="padding:6px 8px">Historique</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
 }
+// Recherche en temps reel dans le classement Parametres
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.id === 'stationRankingSearch') {
+    buildStationRanking(e.target.value);
+  }
+});
 function buildParamCards(){
   buildStationRanking();
   document.getElementById('paramCardsGrid').innerHTML=Object.entries(PARAM_INFO).map(([key,info])=>{
