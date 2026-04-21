@@ -9,6 +9,11 @@ Source : data/processed/master_table.csv. La liste canonique des 32
 parametres est lue dans config.yaml (section `parametres`).
 """
 
+from datetime import datetime
+
+import pandas as pd
+
+
 WEIGHTS = {
     "volume": 0.25,
     "coverage": 0.25,
@@ -133,3 +138,95 @@ def color_from_score(score: int) -> str:
     if score >= 20:
         return "red-light"
     return "red"
+
+
+def compute_station_quality(df: pd.DataFrame, today: datetime, official_params: set) -> dict:
+    """Calcule le dict complet de qualite pour une station.
+
+    `df` doit contenir au minimum les colonnes `date_prelevement` (str 'YYYY-MM-DD'
+    ou vide) et `label_param`. Les dates invalides ou vides sont tolerees et
+    ignorees pour les criteres Recence / Regularite / Profondeur.
+    """
+    volume_value = len(df)
+    param_set = set(df["label_param"]) & official_params if not df.empty else set()
+    coverage_value = len(param_set)
+
+    # Dates valides uniquement (parseable en YYYY-MM-DD, non vides)
+    dates = pd.to_datetime(df["date_prelevement"], errors="coerce", format="%Y-%m-%d") \
+        if not df.empty else pd.Series([], dtype="datetime64[ns]")
+    dates = dates.dropna()
+
+    if len(dates) == 0:
+        last_date = None
+        first_date = None
+        depth_years = 0.0
+        active_months = 0
+        total_months = 0
+        recency_value_label = "Aucune mesure"
+    else:
+        last_date = dates.max().to_pydatetime()
+        first_date = dates.min().to_pydatetime()
+        depth_years = (last_date - first_date).days / 365.25
+        months = dates.dt.to_period("M").unique()
+        active_months = len(months)
+        total_months = max(
+            1,
+            (last_date.year - first_date.year) * 12 + (last_date.month - first_date.month) + 1,
+        )
+        recency_value_label = last_date.strftime("%Y-%m")
+
+    vol_s = score_volume(volume_value)
+    cov_s = score_coverage(coverage_value)
+    rec_s = score_recency(last_date, today)
+    reg_s = score_regularity(active_months, total_months)
+    dep_s = score_depth(depth_years)
+
+    total = composite_score(
+        {"volume": vol_s, "coverage": cov_s, "recency": rec_s,
+         "regularity": reg_s, "depth": dep_s},
+        volume_value=volume_value,
+    )
+
+    return {
+        "score": total,
+        "grade": grade_from_score(total),
+        "stars": stars_from_score(total),
+        "color": color_from_score(total),
+        "criteria": {
+            "volume": {
+                "value": volume_value,
+                "score": vol_s,
+                "label": f"{volume_value} mesures",
+            },
+            "coverage": {
+                "value": coverage_value,
+                "score": cov_s,
+                "label": f"{coverage_value} / 32 parametres",
+            },
+            "recency": {
+                "value": recency_value_label,
+                "score": rec_s,
+                "label": _recency_label(rec_s),
+            },
+            "regularity": {
+                "value": round(active_months / total_months, 2) if total_months else 0,
+                "score": reg_s,
+                "label": f"{active_months} / {total_months} mois actifs" if total_months else "Pas de mesures",
+            },
+            "depth": {
+                "value": round(depth_years, 1),
+                "score": dep_s,
+                "label": f"{depth_years:.1f} ans d'historique" if depth_years > 0 else "Moins d'un an",
+            },
+        },
+    }
+
+
+def _recency_label(recency_score: int) -> str:
+    return {
+        100: "Mesure recente (< 6 mois)",
+        90:  "Mesure recente (6-12 mois)",
+        70:  "Mesure 1-2 ans",
+        40:  "Mesure 2-5 ans",
+        0:   "Aucune mesure recente (> 5 ans)",
+    }.get(recency_score, "")

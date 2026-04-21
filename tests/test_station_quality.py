@@ -165,3 +165,85 @@ class TestColor:
     ])
     def test_color_boundaries(self, s, expected):
         assert color_from_score(s) == expected
+
+
+import pandas as pd
+
+from viseauoise.dashboard.export_station_quality import compute_station_quality
+
+
+# Liste des 32 parametres officiels, pour les tests d'integration.
+OFFICIAL_PARAMS = {
+    "Nitrates", "Orthophosphates", "Ammonium", "DBO5", "DCO",
+    "Temperature_eau", "pH", "Conductivite", "Oxygene_dissous", "MES",
+    "Turbidite", "Phosphore_total", "Azote_Kjeldahl", "Saturation_O2",
+    "Carbone_organique", "Chlorures", "Sulfates", "Plomb", "Cadmium",
+    "Cuivre", "Zinc", "Chrome", "Nickel", "Mercure", "Arsenic",
+    "Atrazine", "Glyphosate", "Diuron", "Metolachlore", "AMPA",
+    "Isoproturon", "Chlortoluron",
+}
+
+
+def _make_df(rows):
+    """Construit un master_table minimal. `rows` = liste de (date_str, param)."""
+    return pd.DataFrame({
+        "date_prelevement": [r[0] for r in rows],
+        "label_param": [r[1] for r in rows],
+    })
+
+
+class TestComputeStationQuality:
+    def test_rich_station_grade_a(self):
+        # 6000 mesures reparties sur 30 params sur 15 ans, mesure recente.
+        today = datetime(2026, 4, 21)
+        rows = []
+        # 200 mesures/an pendant 15 ans sur 30 params
+        for year in range(2011, 2026):
+            for month in range(1, 13):
+                for p in list(OFFICIAL_PARAMS)[:30]:
+                    rows.append((f"{year}-{month:02d}-15", p))
+        # Une mesure dans la derniere semaine pour la recence
+        rows.append(("2026-04-15", "Nitrates"))
+        df = _make_df(rows)
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        assert result["grade"] == "A"
+        assert result["score"] >= 85
+        assert result["stars"] == 5
+
+    def test_poor_station_grade_e(self):
+        # 5 mesures sur 1 mois en 2008
+        today = datetime(2026, 4, 21)
+        rows = [(f"2008-03-{d:02d}", "Nitrates") for d in range(1, 6)]
+        df = _make_df(rows)
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        assert result["grade"] == "E"
+        assert result["score"] <= 19
+        assert result["criteria"]["volume"]["value"] == 5
+
+    def test_empty_station_no_crash(self):
+        today = datetime(2026, 4, 21)
+        df = _make_df([])
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        assert result["score"] == 0
+        assert result["grade"] == "E"
+        assert result["stars"] == 0
+
+    def test_unknown_params_ignored_in_coverage(self):
+        today = datetime(2026, 4, 21)
+        rows = [("2025-01-15", "Nitrates"), ("2025-02-15", "Param_Inconnu_X")]
+        df = _make_df(rows)
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        assert result["criteria"]["coverage"]["value"] == 1  # uniquement Nitrates compte
+
+    def test_invalid_dates_excluded(self):
+        today = datetime(2026, 4, 21)
+        rows = [
+            ("2025-06-15", "Nitrates"),
+            ("", "Nitrates"),
+            ("not-a-date", "Nitrates"),
+        ]
+        df = _make_df(rows)
+        result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
+        # 3 mesures au total (Volume), mais recence calculee uniquement sur les dates valides
+        assert result["criteria"]["volume"]["value"] == 3
+        assert result["criteria"]["recency"]["value"] == "2025-06"
