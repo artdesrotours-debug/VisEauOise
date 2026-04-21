@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisEauOise — Analyse</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Palette "Eau vive" — teal profond + aqua + vert naturel */
+  --blue:    #0E4D64;   /* teal profond (anciennement Apple blue) */
+  --blue-2:  #13708A;   /* teal medium pour gradients */
+  --cyan:    #4FC3F7;   /* aqua */
+  --aqua-lt: #B3E5FC;   /* aqua pale pour fonds */
+  --green:   #52B788;   /* vert eau saine (DCE-friendly) */
+  --orange:  #F4A261;   /* orange terre */
+  --red:     #E76F51;   /* rouge corail terreux */
+  --purple:  #9B5DE5;
+  --teal:    #4FC3F7;   /* alias aqua */
+  --indigo:  #5E5CE6;
+  --pink:    #FF375F;
+  --text1:   #0F2A34;   /* encre profonde */
+  --text2:   #4A6573;
+  --text3:   #8DA5AF;
+  --bg:      #FAFAF7;   /* paper cream */
+  --surface: #FFFFFF;
+  --fill1:   rgba(255,255,255,0.90);
+  --border:  rgba(14,77,100,0.10);
+  --border2: rgba(14,77,100,0.06);
+  --shadow-sm: 0 1px 3px rgba(14,77,100,0.06), 0 4px 12px rgba(14,77,100,0.05);
+  --shadow-md: 0 2px 8px rgba(14,77,100,0.08), 0 8px 28px rgba(14,77,100,0.07);
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans:  'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+}
+ 
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text1);
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(79,195,247,0.08), transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(14,77,100,0.05), transparent 45%);
+  background-attachment: fixed;
+}
+ 
+/* ── NAVBAR ─────────────────────────────────── */
+nav {
+  height: 52px;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 10px;
+  position: sticky; top: 0; z-index: 200;
+}
+.nav-logo {
+  font-family: var(--font-serif);
+  font-size: 1.1rem; font-weight: 600;
+  letter-spacing: -0.02em; color: var(--blue);
+  text-decoration: none; display: flex; align-items: center; gap: 8px;
+  font-style: italic;
+}
+.nav-logo-dot {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--cyan), var(--blue) 75%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(14,77,100,0.22), inset 0 1px 0 rgba(255,255,255,0.3);
+  font-style: normal;
+}
+.nav-divider { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+.nav-title { font-size: 0.88rem; font-weight: 500; color: var(--text2); }
+.nav-spacer { flex: 1; }
+.nav-pill {
+  padding: 5px 14px; border-radius: 20px;
+  background: var(--blue); color: white;
+  text-decoration: none; font-size: 0.76rem; font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+  transition: opacity 0.15s, transform 0.15s;
+  box-shadow: 0 2px 8px rgba(14,77,100,0.22);
+}
+.nav-pill:hover { opacity: 0.88; transform: translateY(-1px); }
+.nav-station-wrap {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(14,77,100,0.06);
+  border: 1px solid rgba(14,77,100,0.14);
+  border-radius: 18px; padding: 3px 4px 3px 10px;
+}
+.nav-station-label { font-size: 0.7rem; color: var(--text2); font-weight: 600; }
+.nav-station-sel {
+  font-family: inherit; font-size: 0.76rem; font-weight: 600;
+  border: none; background: transparent; color: var(--blue);
+  padding: 3px 4px; max-width: 280px; cursor: pointer; outline: none;
+}
+.nav-station-sel optgroup { font-style: normal; color: var(--text3); }
+
+/* ── SECTION TABS ───────────────────────────── */
+.section-tabs {
+  display: flex; gap: 0;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  position: sticky; top: 52px; z-index: 150;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.section-tabs::-webkit-scrollbar { display: none; }
+ 
+.stab {
+  padding: 13px 16px;
+  font-size: 0.82rem; font-weight: 500;
+  color: var(--text3);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.15s;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 6px;
+}
+.stab:hover { color: var(--text2); }
+.stab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+ 
+/* ── CONTAINER ──────────────────────────────── */
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 20px 60px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+ 
+.section { display: none; }
+.section.active { display: flex; flex-direction: column; gap: 14px; }
+ 
+/* ── SELECTOR BAR ───────────────────────────── */
+.sel-bar {
+  background: var(--fill1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px 16px;
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.sel-group { display: flex; align-items: center; gap: 8px; }
+.sel-label {
+  font-size: 0.68rem; font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+select {
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.03);
+  font-size: 0.82rem; color: var(--text1);
+  cursor: pointer; min-width: 170px;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23AEAEB2' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  transition: border-color 0.15s;
+}
+select:focus { outline: none; border-color: var(--blue); }
+ 
+/* ── STAT CARDS ─────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+ 
+.stat-card {
+  background: var(--fill1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-card .s-label {
+  font-size: 0.66rem; font-weight: 600;
+  color: var(--text3); text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 5px;
+}
+.stat-card .s-value {
+  font-family: var(--font-serif);
+  font-size: 1.7rem; font-weight: 600;
+  color: var(--blue); letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-card .s-unit { font-size: 0.72rem; color: var(--text3); margin-left: 3px; font-weight: 500; }
+ 
+/* ── CARDS ──────────────────────────────────── */
+.card {
+  background: var(--fill1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 0.95rem; font-weight: 500;
+  color: var(--blue); letter-spacing: -0.01em;
+  margin-bottom: 14px; text-transform: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::before {
+  content: ''; display: inline-block;
+  width: 4px; height: 18px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--blue) 0%, var(--cyan) 100%);
+}
+.cw  { height: 240px; position: relative; }
+.cw-lg { height: 290px; position: relative; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+ 
+/* ── CHECK PILLS ─────────────────────────────── */
+.check-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.check-item {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 20px;
+  border: 1.5px solid var(--border);
+  cursor: pointer; font-size: 0.76rem; font-weight: 500;
+  color: var(--text2); background: rgba(0,0,0,0.02);
+  transition: all 0.15s; user-select: none;
+}
+.check-item input { display: none; }
+.check-item.checked { color: white; border-color: transparent; }
+.check-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+ 
+/* ── MÉTÉO ───────────────────────────────────── */
+.meteo-bloc {
+  background: linear-gradient(145deg, #0E4D64, #1A6B85);
+  border-radius: var(--r-lg); padding: 16px; color: white;
+  position: relative; overflow: hidden;
+}
+.meteo-bloc::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+}
+.meteo-bloc-title {
+  font-size: 0.65rem; text-transform: uppercase;
+  letter-spacing: 0.1em; opacity: 0.6; margin-bottom: 12px; font-weight: 600;
+}
+.meteo-today-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.meteo-big-temp  { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.meteo-details   { font-size: 0.78rem; opacity: 0.85; line-height: 1.7; }
+.meteo-days-row  {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px;
+}
+.mday { text-align: center; }
+.mday .md-label { font-size: 0.56rem; opacity: 0.6; margin-bottom: 3px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.mday .md-emoji { font-size: 0.85rem; margin-bottom: 2px; }
+.mday .md-temp  { font-size: 0.72rem; font-weight: 700; }
+.mday .md-prec  { font-size: 0.56rem; opacity: 0.6; margin-top: 2px; }
+ 
+/* ── PARAMÈTRE CARDS ─────────────────────────── */
+.param-info {
+  background: var(--fill1); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.pi-header { padding: 18px 20px 14px; color: white; position: relative; }
+.pi-header::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: rgba(255,255,255,0.15);
+}
+.pi-name    { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 3px; }
+.pi-tagline { font-size: 0.78rem; opacity: 0.82; }
+.pi-body    { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.pi-sec-title {
+  font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text3); margin-bottom: 7px;
+}
+.pi-desc { font-size: 0.82rem; color: var(--text2); line-height: 1.65; }
+.pi-seuils { display: flex; flex-direction: column; gap: 6px; }
+.pi-seuil-row { display: flex; align-items: center; gap: 10px; font-size: 0.79rem; }
+.pi-seuil-dot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pi-seuil-label { width: 78px; font-weight: 600; color: var(--text1); }
+.pi-seuil-range { color: var(--text2); flex: 1; }
+.pi-impacts { display: flex; flex-direction: column; gap: 6px; }
+.pi-impact {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 9px 11px; border-radius: var(--r-sm);
+  font-size: 0.78rem; line-height: 1.55;
+}
+.pi-impact-icon { font-size: 0.95rem; flex-shrink: 0; margin-top: 1px; }
+ 
+/* ── CORRÉLATIONS ───────────────────────────── */
+.corr-table { border-collapse: collapse; font-size: 0.73rem; width: 100%; }
+.corr-table th {
+  padding: 7px 9px; text-align: center; font-weight: 600;
+  color: var(--text3); font-size: 0.67rem; white-space: nowrap;
+}
+.corr-table td { padding: 5px 7px; text-align: center; font-weight: 600; border-radius: 4px; font-size: 0.74rem; }
+.corr-interp { display: flex; flex-direction: column; gap: 7px; }
+.corr-pair {
+  padding: 10px 12px; border-radius: var(--r-sm);
+  font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; line-height: 1.5;
+}
+.corr-pair-hd  { font-size: 0.73rem; font-weight: 700; color: var(--blue); }
+.corr-pair-sub { font-size: 0.68rem; color: var(--text3); }
+ 
+/* ── MODÈLES v4.0 ───────────────────────────── */
+.model-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+.mpill {
+  padding: 5px 13px; border-radius: 20px;
+  font-size: 0.76rem; font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: rgba(0,0,0,0.02);
+  cursor: pointer; transition: all 0.15s; color: var(--text2);
+  display: flex; align-items: center; gap: 5px;
+  letter-spacing: -0.01em;
+}
+.mpill.active { color: white; border-color: transparent; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.mpill .mae-hint { font-size: 0.66rem; opacity: 0.75; font-weight: 500; }
+ 
+/* ── CONFIANCE v4.0 ─────────────────────────── */
+.conf-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: var(--r-md);
+  font-size: 0.82rem; font-weight: 500;
+  border: 1px solid transparent;
+}
+.conf-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.conf-haute   { background: rgba(48,209,88,0.09);  border-color: rgba(48,209,88,0.2);  color: #1A7A3A; }
+.conf-moyenne { background: rgba(255,159,10,0.09); border-color: rgba(255,159,10,0.2); color: #A05A00; }
+.conf-faible  { background: rgba(231,111,81,0.09);  border-color: rgba(231,111,81,0.2);  color: #A02020; }
+.conf-aucune  { background: rgba(0,0,0,0.04);      border-color: var(--border);         color: var(--text3); }
+ 
+/* ── MAE TABLE ──────────────────────────────── */
+.mae-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.mae-table th {
+  padding: 8px 12px; text-align: left; font-weight: 600;
+  color: var(--text3); font-size: 0.66rem;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border);
+}
+.mae-table td { padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,0.03); }
+.mae-table tr:hover td { background: rgba(0,0,0,0.02); }
+.best-badge {
+  background: rgba(48,209,88,0.12); color: #1A7A3A;
+  padding: 2px 9px; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 700;
+}
+.model-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+ 
+/* ── SAISONS ────────────────────────────────── */
+.season-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.season-box  { border-radius: var(--r-sm); padding: 14px; text-align: center; }
+.sb-icon { font-size: 1.3rem; margin-bottom: 6px; }
+.sb-name { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; opacity: 0.7; }
+.sb-val  { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sb-n    { font-size: 0.62rem; opacity: 0.6; margin-top: 3px; }
+ 
+/* ── NO DATA ────────────────────────────────── */
+.no-data { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 0.86rem; }
+ 
+/* ── RESPONSIVE ─────────────────────────────── */
+@media (max-width: 900px) {
+  .grid2       { grid-template-columns: 1fr; }
+  .stats-row   { grid-template-columns: repeat(2, 1fr); }
+  .season-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+ 
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-dot">💧</div>
+    VisEauOise
+  </a>
+  <div class="nav-divider"></div>
+  <span class="nav-title">Analyse &amp; Prédictions</span>
+  <div class="nav-divider"></div>
+  <div class="nav-station-wrap" title="Station active (synchronisée sur toutes les sections)">
+    <span class="nav-station-label">Station</span>
+    <select id="navStation" class="nav-station-sel"></select>
+  </div>
+  <div class="nav-spacer"></div>
+  <a href="public.html" class="nav-pill">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 2C8 2 4 6 4 9a4 4 0 008 0c0-3-4-7-4-7z"/><circle cx="8" cy="9" r="1.5" fill="currentColor" stroke="none"/></svg>
+    Carte
+  </a>
+  <a href="methodologie.html" class="nav-pill" style="background:var(--purple)">🔬 Méthodo</a>
+  <button class="nav-pill" onclick="exportPDF()" style="background:#30D158;cursor:pointer;border:none;font-family:inherit">📄 Rapport PDF</button>
+</nav>
+ 
+<div class="section-tabs">
+  <div class="stab active" onclick="showSection('exploration',this)">📊 Exploration</div>
+  <div class="stab" onclick="showSection('comparaison',this)">⇄ Comparaison</div>
+  <div class="stab" onclick="showSection('parametres',this)">📖 Paramètres</div>
+  <div class="stab" onclick="showSection('correlations',this)">⊕ Corrélations</div>
+  <div class="stab" onclick="showSection('predictions',this)">✦ Prédictions IA</div>
+</div>
+ 
+<div class="container">
+ 
+<!-- EXPLORATION -->
+<div class="section active" id="sec-exploration">
+  <div class="sel-bar">
+    <div class="sel-group">
+      <span class="sel-label">Station</span>
+      <select id="selStation"></select>
+    </div>
+    <div class="sel-group">
+      <span class="sel-label">Paramètre</span>
+      <select id="selParam">
+        <option value="Nitrates">Nitrates</option>
+        <option value="Orthophosphates">Orthophosphates</option>
+        <option value="Ammonium">Ammonium</option>
+        <option value="Oxygene_dissous">Oxygène dissous</option>
+        <option value="pH">pH</option>
+        <option value="Temperature_eau">Température eau</option>
+        <option value="Conductivite">Conductivité</option>
+        <option value="DBO5">DBO5</option>
+        <option value="MES">MES</option>
+        <option value="DCO">DCO</option>
+        <option value="temp_moy_c">Température ambiante</option>
+      </select>
+    </div>
+  </div>
+ 
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">—</div></div>
+    <div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">—</div></div>
+    <div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">—</div></div>
+    <div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">—</div></div>
+  </div>
+ 
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Météo &amp; Prévisions</div>
+      <div id="meteoBloc"><div class="no-data">Sélectionnez une station</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Moyennes saisonnières</div>
+      <div id="seasonContent"><div class="no-data">Sélectionnez une station</div></div>
+    </div>
+  </div>
+ 
+  <div class="card">
+    <div class="card-title">Série temporelle historique <span id="histRange" style="font-size:.72rem;font-weight:400;color:var(--text3);margin-left:8px"></span></div>
+    <div class="cw-lg"><canvas id="chartHistorique"></canvas></div>
+    <div id="histLegend" style="font-size:.68rem;color:var(--text3);margin-top:8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<!-- COMPARAISON -->
+<div class="section" id="sec-comparaison">
+  <div class="card">
+    <div class="card-title">📊 Plusieurs paramètres — même station <span style="font-size:.68rem;font-weight:400;color:var(--green);background:rgba(48,209,88,.1);padding:2px 8px;border-radius:10px;margin-left:6px">Recommandé</span></div>
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:12px;line-height:1.6;">Comparer plusieurs paramètres sur une station permet de détecter des liens entre polluants — par exemple l'ammonium et l'oxygène dissous évoluent souvent en sens inverse.</div>
+    <div class="sel-group" style="margin-bottom:12px">
+      <span class="sel-label">Station</span>
+      <select id="compStation"></select>
+    </div>
+    <div class="check-group" id="paramsCheckboxes"></div>
+    <div class="cw-lg"><canvas id="chartMultiParam"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⇄ Plusieurs stations — même paramètre <span style="font-size:.68rem;font-weight:400;color:var(--text3);background:rgba(0,0,0,.04);padding:2px 8px;border-radius:10px;margin-left:6px">Données limitées</span></div>
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:12px;line-height:1.6;">⚠️ La plupart des stations ont peu de mesures — seules quelques stations génèrent des courbes continues. Les autres apparaissent en points isolés. Préférer la comparaison multi-paramètres ci-dessus.</div>
+    <div class="sel-group" style="margin-bottom:12px">
+      <span class="sel-label">Paramètre</span>
+      <select id="compParam">
+        <option value="Nitrates">Nitrates</option>
+        <option value="Orthophosphates">Orthophosphates</option>
+        <option value="Ammonium">Ammonium</option>
+        <option value="Oxygene_dissous">Oxygène dissous</option>
+        <option value="pH">pH</option>
+        <option value="Temperature_eau">Température eau</option>
+      </select>
+    </div>
+    <div class="check-group" id="stationsCheckboxes"></div>
+    <div class="cw-lg"><canvas id="chartMultiStation"></canvas></div>
+  </div>
+</div>
+ 
+<!-- PARAMÈTRES -->
+<div class="section" id="sec-parametres">
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title">🏆 Classement des stations par nombre de paramètres mesurés</div>
+    <div style="font-size:.82rem;color:var(--text2);margin-bottom:12px">Ce classement identifie les stations les mieux suivies (plus de paramètres = meilleure couverture analytique).</div>
+    <div id="stationRanking" style="max-height:400px;overflow-y:auto"></div>
+  </div>
+  <div class="card-title" style="margin-bottom:12px;font-size:1.05rem">📖 Fiches descriptives des 32 paramètres surveillés</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px" id="paramCardsGrid"></div>
+</div>
+ 
+<!-- CORRÉLATIONS -->
+<div class="section" id="sec-correlations">
+  <div class="card" style="background:linear-gradient(135deg,rgba(14,77,100,.04),rgba(79,195,247,.05));border-color:rgba(14,77,100,.12)">
+    <div class="card-title">⊕ Pourquoi analyser les corrélations ?</div>
+    <div style="font-size:.82rem;color:var(--text2);line-height:1.7;">
+      Une corrélation mesure si deux paramètres évoluent ensemble. Un coefficient proche de <b>+1</b> signifie qu'ils augmentent ensemble (ex : température et ammonium), proche de <b>−1</b> qu'ils évoluent en sens inverse (ex : température et oxygène dissous — quand l'eau se réchauffe, elle retient moins d'oxygène). <br>
+      <span style="color:var(--text3)">Seuil indicatif : |r| &gt; 0,5 = corrélation forte, |r| &lt; 0,2 = corrélation faible ou absente.</span>
+    </div>
+  </div>
+  <div class="sel-bar">
+    <div class="sel-group">
+      <span class="sel-label">Station</span>
+      <select id="corrStation"></select>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Matrice de corrélation (Pearson)</div>
+      <div style="overflow-x:auto" id="corrMatrix"><div class="no-data">Chargement…</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Interprétation</div>
+      <div id="corrInterp"><div class="no-data">Sélectionnez une station</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Nuage de points</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="sel-group"><span class="sel-label">Axe X</span>
+        <select id="scatX">
+          <option value="Nitrates">Nitrates</option><option value="Orthophosphates">Orthophosphates</option>
+          <option value="Ammonium">Ammonium</option><option value="Oxygene_dissous">Oxygène dissous</option>
+          <option value="pH">pH</option><option value="Temperature_eau">Température</option>
+        </select></div>
+      <div class="sel-group"><span class="sel-label">Axe Y</span>
+        <select id="scatY">
+          <option value="Oxygene_dissous">Oxygène dissous</option><option value="Nitrates">Nitrates</option>
+          <option value="Orthophosphates">Orthophosphates</option><option value="Ammonium">Ammonium</option>
+          <option value="pH">pH</option><option value="Temperature_eau">Température</option>
+        </select></div>
+    </div>
+    <div class="cw-lg"><canvas id="chartScatter"></canvas></div>
+  </div>
+</div>
+ 
+<!-- PRÉDICTIONS v4.0 -->
+<div class="section" id="sec-predictions">
+  <div class="sel-bar">
+    <div class="sel-group"><span class="sel-label">Station</span><select id="predStation"></select></div>
+    <div class="sel-group"><span class="sel-label">Paramètre</span>
+      <select id="predParam"></select></div>
+    <div class="sel-group">
+      <span class="sel-label">Historique affiché</span>
+      <select id="predHistWindow">
+        <option value="12" selected>12 mois glissants</option>
+        <option value="24">24 mois glissants</option>
+        <option value="60">5 ans glissants</option>
+        <option value="9999">Tout l'historique</option>
+      </select>
+    </div>
+  </div>
+  <div id="confBanner"></div>
+  <div class="card">
+    <div class="card-title" id="predCardTitle">Prédictions — 90 jours</div>
+    <div class="model-pills" id="modelPills"></div>
+    <div class="cw-lg"><canvas id="chartPred"></canvas></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Comparaison MAE</div>
+      <div class="cw"><canvas id="chartMAE"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Performances détaillées</div>
+      <table class="mae-table" id="maeTable">
+        <thead><tr><th>Modèle</th><th>MAE</th><th>Statut</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="margin-top:10px;padding:10px 12px;background:rgba(0,0,0,0.025);border-radius:var(--r-sm)">
+        <div style="font-size:.7rem;color:var(--text3);line-height:1.65">
+          <b style="color:var(--text2)">MAE</b> = Erreur Absolue Moyenne sur validation temporelle. ★ = meilleur modèle sélectionné.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+</div><!-- /container -->
+ 
+<script>
+// ══ CONFIG (chargée depuis dashboard/config.json) ════════════════════
+let PARAM_INFO={}, SEUILS_U={}, MODEL_CFG={}, MODEL_ORDER=[];
+
+async function loadConfig(){
+  const response=await fetch('./config.json',{cache:'no-store'});
+  if(!response.ok) throw new Error('config.json introuvable — lancer scripts/08_export_dashboard_config.py');
+  const cfg=await response.json();
+
+  MODEL_ORDER=cfg.modeles.ordre.slice();
+  Object.entries(cfg.modeles.items).forEach(([name,m])=>{
+    MODEL_CFG[name]={color:m.couleur,label:m.label};
+  });
+
+  const CLASSES_ORDER=cfg.classes.ordre;
+  Object.entries(cfg.parametres).forEach(([key,p])=>{
+    SEUILS_U[key]=p.unite;
+    PARAM_INFO[key]={
+      icon:p.icon,color:p.couleur,unit:p.unite,
+      tagline:p.tagline,description:p.description,
+      seuils:CLASSES_ORDER.map(c=>({
+        label:c,
+        range:(p.ranges[c]&&p.ranges[c].range)||'',
+        color:(p.ranges[c]&&p.ranges[c].couleur)||cfg.classes.items[c].couleur,
+      })),
+      impacts:p.impacts,
+    };
+  });
+  SEUILS_U.temp_moy_c='°C';
+}
+ 
+// SEUILS_U, MODEL_CFG, MODEL_ORDER sont construits par loadConfig()
+ 
+const STATION_COLORS=['#0E4D64','#52B788','#E76F51','#F4A261','#9B5DE5','#4FC3F7','#FF375F','#5E5CE6'];
+const PARAM_COLORS  =['#0E4D64','#52B788','#F4A261','#E76F51','#9B5DE5','#4FC3F7'];
+ 
+const CORR_INTERP=[
+  {p1:'Nitrates',p2:'Orthophosphates',dir:1,text:'Corrélation positive : les deux proviennent souvent des mêmes sources (agriculture, eaux usées).'},
+  {p1:'Nitrates',p2:'Oxygene_dissous',dir:-1,text:'Corrélation négative : les nitrates favorisent la croissance algale qui consomme l\'oxygène en se décomposant.'},
+  {p1:'Temperature_eau',p2:'Oxygene_dissous',dir:-1,text:'Loi physique : l\'eau chaude dissout moins d\'oxygène. En été, les teneurs en O₂ chutent naturellement.'},
+  {p1:'Ammonium',p2:'Oxygene_dissous',dir:-1,text:'La dégradation de l\'ammonium consomme de l\'oxygène (nitrification).'},
+  {p1:'Temperature_eau',p2:'Nitrates',dir:-1,text:'Les nitrates sont élevés en hiver (lessivage des engrais) quand la température est basse.'},
+  {p1:'pH',p2:'Oxygene_dissous',dir:1,text:'La photosynthèse produit de l\'O₂ et consomme du CO₂, ce qui élève le pH. pH et O₂ élevés → forte activité algale.'},
+];
+ 
+// Chart.js defaults Apple-style
+Chart.defaults.font.family = "-apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif";
+Chart.defaults.color = '#AEAEB2';
+
+// Plugin custom : dessine des bandes grises pour les zones sans donnees.
+// Active via options.plugins.gapShader.gaps = [{from, to}] (indices labels, bornes incluses).
+Chart.register({
+  id: 'gapShader',
+  beforeDatasetsDraw(chart) {
+    const gaps = chart.options.plugins?.gapShader?.gaps;
+    if (!gaps || !gaps.length) return;
+    const { ctx, chartArea, scales } = chart;
+    ctx.save();
+    ctx.fillStyle = 'rgba(142,142,147,0.14)';
+    gaps.forEach(g => {
+      const x1 = scales.x.getPixelForValue(g.from);
+      const x2 = scales.x.getPixelForValue(g.to);
+      if (x2 > x1) ctx.fillRect(x1, chartArea.top, x2 - x1, chartArea.bottom - chartArea.top);
+    });
+    ctx.restore();
+  }
+});
+ 
+// ══ ÉTAT ═════════════════════════════════════════════════════════════
+let PREDS={},DATA=[];
+let cHist=null,cPred=null,cMAE=null,cMultiSt=null,cMultiPar=null,cScatter=null;
+let checkedStations=new Set(),checkedParams=new Set(['Nitrates','Oxygene_dissous']);
+ 
+// ══ NAVIGATION ═══════════════════════════════════════════════════════
+function showSection(id,tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  tab.classList.add('active');
+  if(id==='comparaison')refreshComparaison();
+  if(id==='correlations')refreshCorrelations();
+  if(id==='parametres')buildParamCards();
+  if(id==='predictions')refreshPredictions();
+}
+ 
+// ══ CHARGEMENT ═══════════════════════════════════════════════════════
+async function boot(){
+  try{
+    await loadConfig();
+  }catch(e){
+    document.body.insertAdjacentHTML('afterbegin',
+      `<div style="padding:16px;background:#FF453A;color:white;font-family:system-ui">Erreur : ${e.message}</div>`);
+    return;
+  }
+  fetch('../data/processed/predictions.json?_='+Date.now()).then(r=>r.json()).then(d=>{
+    PREDS=d.stations||d;
+    // Normaliser les noms de modèles (v5 GlobalLightGBM→LightGBM, ProphetLocal→Prophet, etc.)
+    const NAME_MAP={GlobalLightGBM:'LightGBM',GlobalXGBoost:'XGBoost',GlobalRandomForest:'RandomForest',ProphetLocal:'Prophet',SARIMALocal:'SARIMA',ThetaLocal:'Theta'};
+    Object.values(PREDS).forEach(st=>{Object.values(st.params||{}).forEach(p=>{
+      ['tous_modeles_preds','tous_modeles_mae'].forEach(k=>{if(!p[k])return;const fixed={};Object.entries(p[k]).forEach(([m,v])=>{fixed[NAME_MAP[m]||m]=v;});p[k]=fixed;});
+      if(p.meilleur_modele&&NAME_MAP[p.meilleur_modele])p.meilleur_modele=NAME_MAP[p.meilleur_modele];
+    });});
+    tryInit();
+  }).catch(()=>{PREDS={};tryInit();});
+  Papa.parse('../data/processed/master_table.csv',{
+    download:true,header:true,skipEmptyLines:true,
+    complete(res){DATA=res.data;tryInit();}
+  });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else boot();
+let _initCount=0;
+function tryInit(){
+  _initCount++;
+  if(_initCount<2&&(!Object.keys(PREDS).length||!DATA.length))return;
+  buildAllSelectors();
+}
+function buildAllSelectors(){
+  const stationsMap=new Map();
+  if(Object.keys(PREDS).length)
+    Object.entries(PREDS).filter(([k,v])=>Object.keys(v.params||{}).length>0)
+      .forEach(([k,v])=>stationsMap.set(k,{code:k,nom:v.libelle_station||k,commune:v.libelle_commune||'',cours:v.nom_cours_eau||''}));
+  DATA.forEach(r=>{
+    const c=String(r.code_station);
+    if(!stationsMap.has(c))stationsMap.set(c,{code:c,nom:r.libelle_station||c,commune:r.libelle_commune||'',cours:r.nom_cours_eau||''});
+  });
+  const stations=[...stationsMap.values()].sort((a,b)=>a.nom.localeCompare(b.nom));
+  window.__stations=stations;
+  // Trouver la station avec les prédictions les plus récentes
+  let bestPredStation=null,bestPredDate='';
+  Object.entries(PREDS).forEach(([code,st])=>{
+    Object.values(st.params||{}).forEach(p=>{
+      (p.predictions||[]).forEach(pred=>{
+        if(pred.date>bestPredDate){bestPredDate=pred.date;bestPredStation=code;}
+      });
+    });
+  });
+  // Grouper par cours d'eau pour <optgroup>. Stations sans cours d'eau vont dans "Autres".
+  const groups=new Map();
+  stations.forEach(s=>{
+    const k=(s.cours||'').trim()||'Autres';
+    if(!groups.has(k))groups.set(k,[]);
+    groups.get(k).push(s);
+  });
+  const groupKeys=[...groups.keys()].sort((a,b)=>{
+    if(a==='Autres')return 1;if(b==='Autres')return -1;
+    return a.localeCompare(b);
+  });
+  function populateSelect(sel){
+    sel.innerHTML='';
+    groupKeys.forEach(gk=>{
+      const og=document.createElement('optgroup');og.label=gk;
+      groups.get(gk).forEach(s=>{
+        const o=document.createElement('option');o.value=s.code;
+        o.textContent=`${s.nom}${s.commune?' ('+s.commune+')':''}`;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+  }
+  ['selStation','compStation','corrStation','predStation','navStation'].forEach(id=>{
+    const sel=document.getElementById(id);if(!sel)return;
+    populateSelect(sel);
+    // Pour predStation, sélectionner la station avec les données les plus récentes
+    if(id==='predStation'&&bestPredStation)sel.value=bestPredStation;
+  });
+  // Peupler predParam dynamiquement depuis predictions.json
+  const predParamSel=document.getElementById('predParam');
+  if(predParamSel){
+    const allParams=new Set();
+    Object.values(PREDS).forEach(st=>{Object.keys(st.params||{}).forEach(p=>allParams.add(p));});
+    const PARAM_LABELS={Nitrates:'Nitrates',Orthophosphates:'Orthophosphates',Ammonium:'Ammonium',
+      Oxygene_dissous:'Oxygene dissous',pH:'pH',Temperature_eau:'Temperature eau',
+      Conductivite:'Conductivite',DBO5:'DBO5',MES:'MES',DCO:'DCO',Turbidite:'Turbidite',
+      Phosphore_total:'Phosphore total',Azote_Kjeldahl:'Azote Kjeldahl',Saturation_O2:'Saturation O2',
+      Carbone_organique:'Carbone organique',Chlorures:'Chlorures',Sulfates:'Sulfates',
+      Plomb:'Plomb',Cadmium:'Cadmium',Cuivre:'Cuivre',Zinc:'Zinc',Chrome:'Chrome',
+      Nickel:'Nickel',Mercure:'Mercure',Arsenic:'Arsenic',
+      Atrazine:'Atrazine',Glyphosate:'Glyphosate',Diuron:'Diuron',
+      Metolachlore:'Metolachlore',AMPA:'AMPA',Isoproturon:'Isoproturon',Chlortoluron:'Chlortoluron'};
+    const sorted=[...allParams].sort((a,b)=>(PARAM_LABELS[a]||a).localeCompare(PARAM_LABELS[b]||b));
+    predParamSel.innerHTML='';
+    sorted.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=PARAM_LABELS[p]||p.replace(/_/g,' ');predParamSel.appendChild(o);});
+    predParamSel.value='Nitrates';
+  }
+  const SYNC_IDS=['selStation','corrStation','predStation','navStation'];
+  const LS_KEY='viseauoise.activeStation';
+  function setActiveStation(code,{skipRefresh=false}={}){
+    if(!code)return;
+    SYNC_IDS.forEach(id=>{
+      const sel=document.getElementById(id);
+      if(sel&&sel.value!==code){
+        // Vérifie que l'option existe (sinon on conserve la valeur actuelle)
+        if([...sel.options].some(o=>o.value===code))sel.value=code;
+      }
+    });
+    try{localStorage.setItem(LS_KEY,code);}catch(e){}
+    const url=new URL(window.location.href);
+    if(url.searchParams.get('station')!==code){
+      url.searchParams.set('station',code);
+      history.replaceState(null,'',url);
+    }
+    // La meteo depend de la station (coordonnees), pas du parametre —
+    // refetch uniquement ici, pas dans refreshExploration qui s'execute aussi sur changement de parametre.
+    drawMeteoTempsReel(code,'meteoBloc');
+    if(!skipRefresh){
+      const activeTab=document.querySelector('.stab.active')?.textContent||'';
+      if(activeTab.includes('Exploration'))refreshExploration();
+      else if(activeTab.includes('Corrélation'))refreshCorrelations();
+      else if(activeTab.includes('Prédictions'))refreshPredictions();
+    }
+  }
+  window.setActiveStation=setActiveStation;
+  document.getElementById('selStation')?.addEventListener('change',e=>setActiveStation(e.target.value));
+  document.getElementById('selParam')?.addEventListener('change',refreshExploration);
+  document.getElementById('compParam')?.addEventListener('change',refreshMultiStation);
+  document.getElementById('compStation')?.addEventListener('change',refreshMultiParam);
+  document.getElementById('corrStation')?.addEventListener('change',e=>setActiveStation(e.target.value));
+  document.getElementById('scatX')?.addEventListener('change',refreshScatter);
+  document.getElementById('scatY')?.addEventListener('change',refreshScatter);
+  document.getElementById('predStation')?.addEventListener('change',e=>setActiveStation(e.target.value));
+  document.getElementById('predParam')?.addEventListener('change',refreshPredictions);
+  document.getElementById('predHistWindow')?.addEventListener('change',refreshPredictions);
+  document.getElementById('navStation')?.addEventListener('change',e=>setActiveStation(e.target.value));
+  checkedStations=new Set(stations.slice(0,4).map(s=>s.code));
+  buildStationCheckboxes(stations);buildParamCheckboxes();
+  // Priorité : URL > localStorage > defaut (celui laissé par populate : predStation = meilleur, autres = 1ère)
+  const urlParams=new URLSearchParams(window.location.search);
+  const urlStation=urlParams.get('station');
+  const urlTab=urlParams.get('tab');
+  let savedStation=null;try{savedStation=localStorage.getItem(LS_KEY);}catch(e){}
+  // Station a activer (URL > localStorage > 1ere option du select). setActiveStation
+  // declenche drawMeteoTempsReel, donc on veut toujours passer par la, meme sur fresh load.
+  const fallbackStation=document.getElementById('selStation')?.value;
+  const initialStation=(urlStation&&stationsMap.has(urlStation))?urlStation
+    :(savedStation&&stationsMap.has(savedStation))?savedStation:fallbackStation;
+  if(initialStation){
+    setActiveStation(initialStation,{skipRefresh:true});
+  }
+  if(urlTab){
+    const tabEl=document.querySelector(`[onclick*="${urlTab}"]`);
+    if(tabEl)tabEl.click();
+  }
+  refreshExploration();
+}
+ 
+// ══ SECTION 1 — EXPLORATION ══════════════════════════════════════════
+function refreshExploration(){
+  const code=document.getElementById('selStation')?.value;
+  const param=document.getElementById('selParam')?.value;
+  if(!code||!param)return;
+  const pp=PREDS[code]?.params?.[param];
+  updateStats(code,param,pp);drawHistorique(code,param);drawSaison(code,param);
+}
+function updateStats(code,param,pp){
+  const u=SEUILS_U[param]||'';
+  if(pp?.stats){
+    const s=pp.stats;
+    document.getElementById('statsRow').innerHTML=`
+      <div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${s.min}<span class="s-unit">${u}</span></div></div>
+      <div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${s.max}<span class="s-unit">${u}</span></div></div>
+      <div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${s.moy}<span class="s-unit">${u}</span></div></div>
+      <div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${s.n}</div></div>`;return;
+  }
+  const vals=DATA.filter(r=>String(r.code_station)==code&&r.label_param===param).map(r=>+r.resultat).filter(v=>!isNaN(v));
+  if(param==='temp_moy_c'){
+    const tv=DATA.filter(r=>String(r.code_station)==code&&r.temp_moy_c!==''&&!isNaN(+r.temp_moy_c)).map(r=>+r.temp_moy_c);
+    if(tv.length){const mn=Math.min(...tv),mx=Math.max(...tv),mo=tv.reduce((a,b)=>a+b,0)/tv.length;
+      document.getElementById('statsRow').innerHTML=`<div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${mn.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${mx.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${mo.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${tv.length}</div></div>`;return;}
+  }
+  if(vals.length){const mn=Math.min(...vals),mx=Math.max(...vals),mo=vals.reduce((a,b)=>a+b,0)/vals.length;
+    document.getElementById('statsRow').innerHTML=`<div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${mn.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${mx.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${mo.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${vals.length}</div></div>`;
+  }else{document.getElementById('statsRow').innerHTML='<div class="stat-card"><div class="s-label">—</div><div class="s-value">—</div></div>'.repeat(4);}
+}
+// Construit une timeline mensuelle continue : chaque mois entre debut et fin de mesure.
+// Valeur = moyenne des mesures du mois (null si aucune).
+// Retourne { labels:['YYYY-MM',...], vals:[num|null], gaps:[{from,to}], nMesures, start, end }.
+function buildMonthlyTimeline(rows) {
+  if (!rows.length) return { labels: [], vals: [], gaps: [], nMesures: 0, start: null, end: null };
+  const firstYM = rows[0].date.substring(0, 7);
+  const lastYM = rows[rows.length - 1].date.substring(0, 7);
+  const byMonth = {};
+  rows.forEach(r => {
+    const ym = r.date.substring(0, 7);
+    (byMonth[ym] = byMonth[ym] || []).push(r.val);
+  });
+  const labels = [];
+  const vals = [];
+  const [y0, m0] = firstYM.split('-').map(Number);
+  const [yN, mN] = lastYM.split('-').map(Number);
+  let y = y0, m = m0;
+  while (y < yN || (y === yN && m <= mN)) {
+    const ym = `${y}-${String(m).padStart(2, '0')}`;
+    labels.push(ym);
+    const vs = byMonth[ym];
+    vals.push(vs ? vs.reduce((a, b) => a + b, 0) / vs.length : null);
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  // Gaps >= 3 mois consecutifs sans mesure.
+  const GAP_MIN = 3;
+  const gaps = [];
+  let runStart = null;
+  for (let i = 0; i < vals.length; i++) {
+    if (vals[i] == null) {
+      if (runStart == null) runStart = i;
+    } else if (runStart != null) {
+      if (i - runStart >= GAP_MIN) gaps.push({ from: runStart - 0.5, to: i - 0.5 });
+      runStart = null;
+    }
+  }
+  if (runStart != null && vals.length - runStart >= GAP_MIN) gaps.push({ from: runStart - 0.5, to: vals.length - 0.5 });
+  return { labels, vals, gaps, nMesures: rows.length, start: firstYM, end: lastYM };
+}
+
+function drawHistorique(code, param) {
+  const u = SEUILS_U[param] || '';
+  let color = '#0E4D64', labelStr = `${param} (${u})`;
+  let rowsRaw;
+  if (param === 'temp_moy_c') {
+    rowsRaw = DATA.filter(r => String(r.code_station) == code && r.temp_moy_c !== '' && !isNaN(+r.temp_moy_c))
+      .map(r => ({ date: String(r.date_prelevement).substring(0, 10), val: +r.temp_moy_c }));
+    color = '#FF9F0A'; labelStr = 'Température ambiante (°C)';
+  } else {
+    rowsRaw = DATA.filter(r => String(r.code_station) == code && r.label_param === param)
+      .map(r => ({ date: String(r.date_prelevement).substring(0, 10), val: +r.resultat }));
+  }
+  rowsRaw.sort((a, b) => a.date.localeCompare(b.date));
+  const tl = buildMonthlyTimeline(rowsRaw);
+
+  const rangeEl = document.getElementById('histRange');
+  const legendEl = document.getElementById('histLegend');
+  if (rangeEl) {
+    rangeEl.textContent = tl.nMesures
+      ? `· ${tl.nMesures} mesures · ${tl.start} → ${tl.end}`
+      : '· Aucune mesure';
+  }
+  if (legendEl) {
+    const nGapMonths = tl.gaps.reduce((a, g) => a + Math.round(g.to - g.from), 0);
+    legendEl.innerHTML = tl.gaps.length
+      ? `<span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:14px;height:10px;background:rgba(142,142,147,0.28);border-radius:2px"></span>Zones sans mesure (${tl.gaps.length} période${tl.gaps.length > 1 ? 's' : ''}, ${nGapMonths} mois)</span><span>Agrégation mensuelle, moyenne des prélèvements du mois.</span>`
+      : `<span>Aucune coupure ≥ 3 mois · agrégation mensuelle.</span>`;
+  }
+
+  if (cHist) cHist.destroy();
+  cHist = new Chart(document.getElementById('chartHistorique').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: tl.labels,
+      datasets: [{
+        label: labelStr, data: tl.vals,
+        borderColor: color, backgroundColor: color + '12',
+        pointRadius: 2.5, pointBackgroundColor: color,
+        tension: 0.35, fill: true, borderWidth: 2,
+        spanGaps: true,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        gapShader: { gaps: tl.gaps },
+      },
+      scales: {
+        x: { ticks: { maxTicksLimit: 10, font: { size: 11 } }, grid: { display: false }, border: { display: false } },
+        y: { title: { display: true, text: labelStr, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.04)' }, border: { display: false } },
+      },
+    },
+  });
+}
+function drawSaison(code,param){
+  if(param==='temp_moy_c'){document.getElementById('seasonContent').innerHTML='<div class="no-data">Saisonnalité non disponible pour la température ambiante</div>';return;}
+  const rows=DATA.filter(r=>String(r.code_station)==code&&r.label_param===param&&r.saison);
+  const by={Printemps:[],Ete:[],Automne:[],Hiver:[]};
+  rows.forEach(r=>{if(by[r.saison])by[r.saison].push(+r.resultat);});
+  const u=SEUILS_U[param]||'';
+  const cfg={Printemps:{c:'#30D158',i:'🌸',bg:'rgba(48,209,88,.07)'},Ete:{c:'#FF9F0A',i:'☀️',bg:'rgba(255,159,10,.07)'},Automne:{c:'#FF6B35',i:'🍂',bg:'rgba(255,107,53,.07)'},Hiver:{c:'#5AC8FA',i:'❄️',bg:'rgba(90,200,250,.07)'}};
+  // Détecter si les données sont partielles (certaines saisons vides)
+  const saisonsVides = Object.entries(by).filter(([,v])=>v.length===0).map(([s])=>s);
+  const alertePartielle = saisonsVides.length>0
+    ? `<div style="font-size:.72rem;color:var(--orange,#FF9F0A);background:rgba(255,159,10,.07);border-radius:8px;padding:8px 10px;margin-bottom:10px;display:flex;gap:6px;align-items:center;">
+        <span>⚠️</span><span>Données uniquement disponibles pour certaines saisons (${Object.entries(by).filter(([,v])=>v.length>0).map(([s])=>s).join(', ')}). Les mesures collectées couvrent principalement janvier–mars.</span>
+       </div>` : '';
+  document.getElementById('seasonContent').innerHTML=alertePartielle+`<div class="season-grid">${Object.entries(by).map(([s,vals])=>{
+    const moy=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):'—';const c=cfg[s];
+    const opacite=vals.length===0?'opacity:.35;':'';
+    return`<div class="season-box" style="background:${c.bg};${opacite}"><div class="sb-icon">${c.i}</div><div class="sb-name" style="color:${c.c}">${s}</div><div class="sb-val" style="color:${c.c}">${moy}</div><div class="sb-n" style="color:${c.c}">${vals.length?u+' · '+vals.length+' pts':'Pas de données'}</div></div>`;
+  }).join('')}</div>`;
+}
+ 
+// ══ MÉTÉO ═════════════════════════════════════════════════════════════
+function drawMeteoTempsReel(code,targetId){
+  const el=document.getElementById(targetId);if(!el)return;
+  el.innerHTML='<div class="no-data">Chargement météo…</div>';
+  const stRows=DATA.filter(r=>String(r.code_station)==code);
+  if(!stRows.length){el.innerHTML='<div class="no-data">Station introuvable</div>';return;}
+  const lat=+stRows[0].latitude,lon=+stRows[0].longitude;
+  if(!lat||!lon||isNaN(lat)){el.innerHTML='<div class="no-data">Coordonnées manquantes</div>';return;}
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,temperature_2m_mean&past_days=30&forecast_days=7&timezone=Europe%2FParis`)
+  .then(r=>r.json()).then(data=>{
+    const daily=data.daily,dates=daily.time,temps=daily.temperature_2m_mean,tmaxs=daily.temperature_2m_max,tmins=daily.temperature_2m_min,precs=daily.precipitation_sum;
+    const today=new Date().toISOString().substring(0,10);
+    const ti=dates.findIndex(d=>d===today);const idx=ti>=0?ti:dates.length-8;
+    const jours=['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
+    const start=Math.max(0,idx-3);const sl=dates.slice(start,start+7),slT=temps.slice(start,start+7),slP=precs.slice(start,start+7),slTn=tmins.slice(start,start+7),slTx=tmaxs.slice(start,start+7);
+    const wk=sl.map((d,i)=>{const dt=new Date(d+'T12:00:00');const isT=d===today;const isPast=d<today;const t=slT[i]??0;const em=t>20?'☀️':t>12?'🌤️':t>5?'🌥️':'❄️';
+      return`<div class="mday" style="opacity:${isPast?0.5:1}"><div class="md-label" style="color:${isT?'#5AC8FA':'inherit'};font-weight:${isT?700:500}">${isT?'AUJ':jours[dt.getDay()]}</div><div class="md-emoji">${em}</div><div class="md-temp">${t.toFixed(0)}°</div><div class="md-prec">${(slP[i]??0).toFixed(0)}mm</div></div>`;}).join('');
+    el.innerHTML=`<div class="meteo-bloc"><div class="meteo-bloc-title">Météo · ${today}</div><div class="meteo-today-row"><div class="meteo-big-temp">${(temps[idx]??0).toFixed(1)}°C</div><div class="meteo-details">🌡️ ${(tmins[idx]??0).toFixed(0)}° — ${(tmaxs[idx]??0).toFixed(0)}°<br>💧 ${(precs[idx]??0).toFixed(1)} mm · 📍 ${lat.toFixed(2)}, ${lon.toFixed(2)}</div></div><div class="meteo-days-row">${wk}</div></div>`;
+  }).catch(()=>{el.innerHTML='<div class="no-data">Météo non disponible</div>';});
+}
+ 
+// ══ SECTION 2 — COMPARAISON ══════════════════════════════════════════
+// [FIX-1] Map code→couleur stable : la couleur est assignée une seule
+// fois à l'affichage et réutilisée partout (checkbox + dataset).
+const stationColorMap = new Map(); // code → couleur
+const paramColorMap   = new Map(); // param → couleur
+
+function buildStationCheckboxes(stations){
+  stations.slice(0,20).forEach((s,i)=>{
+    if(!stationColorMap.has(s.code)) stationColorMap.set(s.code, STATION_COLORS[i%8]);
+  });
+  document.getElementById('stationsCheckboxes').innerHTML=stations.slice(0,20).map((s,i)=>{
+    const col=stationColorMap.get(s.code);
+    return`<label class="check-item${checkedStations.has(s.code)?' checked':''}" style="${checkedStations.has(s.code)?`background:${col};border-color:${col}`:''}">
+      <input type="checkbox" value="${s.code}" ${checkedStations.has(s.code)?'checked':''} onchange="toggleStation('${s.code}',this)">
+      <div class="check-dot" style="background:${col}"></div>${(s.nom||s.code).substring(0,22)}</label>`;
+  }).join('');
+}
+function toggleStation(code,el){
+  const col=stationColorMap.get(code)||STATION_COLORS[0];
+  if(el.checked){checkedStations.add(code);el.parentElement.classList.add('checked');el.parentElement.style.background=col;el.parentElement.style.borderColor=col;}
+  else{checkedStations.delete(code);el.parentElement.classList.remove('checked');el.parentElement.style.background='';el.parentElement.style.borderColor='';}
+  refreshMultiStation();
+}
+function buildParamCheckboxes(){
+  const params=['Nitrates','Orthophosphates','Ammonium','Oxygene_dissous','pH','Temperature_eau'];
+  params.forEach((p,i)=>{ if(!paramColorMap.has(p)) paramColorMap.set(p, PARAM_COLORS[i%6]); });
+  document.getElementById('paramsCheckboxes').innerHTML=params.map((p,i)=>{
+    const col=paramColorMap.get(p);
+    return`<label class="check-item${checkedParams.has(p)?' checked':''}" style="${checkedParams.has(p)?`background:${col};border-color:${col}`:''}">
+      <input type="checkbox" value="${p}" ${checkedParams.has(p)?'checked':''} onchange="toggleParam('${p}',this)">
+      <div class="check-dot" style="background:${col}"></div>${p.replace(/_/g,' ')}</label>`;
+  }).join('');
+}
+function toggleParam(param,el){
+  const col=paramColorMap.get(param)||PARAM_COLORS[0];
+  if(el.checked){checkedParams.add(param);el.parentElement.classList.add('checked');el.parentElement.style.background=col;el.parentElement.style.borderColor=col;}
+  else{checkedParams.delete(param);el.parentElement.classList.remove('checked');el.parentElement.style.background='';el.parentElement.style.borderColor='';}
+  refreshMultiParam();
+}
+function refreshComparaison(){refreshMultiStation();refreshMultiParam();}
+function refreshMultiStation(){
+  const param=document.getElementById('compParam')?.value||'Nitrates',u=SEUILS_U[param]||'';
+  const codes=[...checkedStations];if(!codes.length)return;
+  const allDates=new Set();codes.forEach(c=>DATA.filter(r=>String(r.code_station)==c&&r.label_param===param).forEach(r=>allDates.add(String(r.date_prelevement).substring(0,10))));
+  const labels=[...allDates].sort();
+  const datasets=codes.map((c,i)=>{const byDate={};DATA.filter(r=>String(r.code_station)==c&&r.label_param===param).forEach(r=>byDate[String(r.date_prelevement).substring(0,10)]=+r.resultat);const st=DATA.find(r=>String(r.code_station)==c);const nom=st?String(st.libelle_station||c).substring(0,22):c;const col=stationColorMap.get(c)||STATION_COLORS[i%8];return{label:nom,data:labels.map(d=>byDate[d]??null),borderColor:col,backgroundColor:'transparent',pointRadius:2.5,tension:0.3,borderWidth:2,spanGaps:true};});
+  if(cMultiSt)cMultiSt.destroy();
+  cMultiSt=new Chart(document.getElementById('chartMultiStation').getContext('2d'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:10}}},scales:{x:{ticks:{maxTicksLimit:10,font:{size:11}},grid:{display:false},border:{display:false}},y:{title:{display:true,text:`${param} (${u})`,font:{size:11}},grid:{color:'rgba(0,0,0,0.04)'},border:{display:false}}}}});
+}
+function refreshMultiParam(){
+  const code=document.getElementById('compStation')?.value;if(!code)return;
+  const params=[...checkedParams];if(!params.length)return;
+  const allDates=new Set();params.forEach(p=>DATA.filter(r=>String(r.code_station)==code&&r.label_param===p).forEach(r=>allDates.add(String(r.date_prelevement).substring(0,10))));
+  const labels=[...allDates].sort(),scales={x:{ticks:{maxTicksLimit:10,font:{size:11}},grid:{display:false},border:{display:false}}};
+  const datasets=params.map((p,i)=>{const byDate={};DATA.filter(r=>String(r.code_station)==code&&r.label_param===p).forEach(r=>byDate[String(r.date_prelevement).substring(0,10)]=+r.resultat);const yId=`y${i}`;scales[yId]={position:i%2===0?'left':'right',title:{display:true,text:`${p} (${SEUILS_U[p]||''})`,font:{size:10}},grid:{display:i===0,color:'rgba(0,0,0,0.04)'},border:{display:false}};const col=paramColorMap.get(p)||PARAM_COLORS[i%6];return{label:`${p.replace(/_/g,' ')} (${SEUILS_U[p]||''})`,data:labels.map(d=>byDate[d]??null),borderColor:col,backgroundColor:'transparent',pointRadius:2.5,tension:0.3,borderWidth:2,spanGaps:true,yAxisID:yId};});
+  if(cMultiPar)cMultiPar.destroy();
+  cMultiPar=new Chart(document.getElementById('chartMultiParam').getContext('2d'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:10}}},scales}});
+}
+ 
+// ══ SECTION 3 — PARAMÈTRES ═══════════════════════════════════════════
+function buildStationRanking(){
+  // Compter les paramètres distincts par station
+  const stParams={};
+  DATA.forEach(r=>{
+    const code=String(r.code_station),param=r.label_param;
+    if(!code||!param)return;
+    if(!stParams[code])stParams[code]={name:'',params:new Set()};
+    stParams[code].params.add(param);
+  });
+  // Récupérer les noms de station
+  const selStation=document.getElementById('selStation');
+  if(selStation){
+    Array.from(selStation.options).forEach(opt=>{
+      if(stParams[opt.value])stParams[opt.value].name=opt.textContent;
+    });
+  }
+  const TOTAL_PARAMS=Object.keys(PARAM_INFO).length;
+  const ranked=Object.entries(stParams).map(([code,d])=>({code,name:d.name||code,n:d.params.size,params:[...d.params].sort()})).sort((a,b)=>b.n-a.n);
+  const maxN=ranked.length?ranked[0].n:1;
+  let html='<table style="width:100%;border-collapse:collapse;font-size:.82rem">';
+  html+='<thead><tr style="border-bottom:2px solid var(--border);text-align:left"><th style="padding:8px 6px;width:40px">#</th><th style="padding:8px 6px">Station</th><th style="padding:8px 6px;width:80px;text-align:center">Paramètres</th><th style="padding:8px 6px;min-width:120px">Couverture</th></tr></thead><tbody>';
+  ranked.forEach((st,i)=>{
+    const pct=Math.round(st.n/TOTAL_PARAMS*100);
+    const barColor=pct>=75?'#52B788':pct>=50?'#4FC3F7':pct>=25?'#F4A261':'#E76F51';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const bg=i%2===0?'transparent':'rgba(0,0,0,0.015)';
+    html+=`<tr style="background:${bg};border-bottom:1px solid var(--border)" title="${st.params.join(', ')}">`;
+    html+=`<td style="padding:6px;font-weight:600;color:var(--text3)">${medal||i+1}</td>`;
+    html+=`<td style="padding:6px"><span style="font-weight:500">${st.name}</span> <span style="font-size:.7rem;color:var(--text3)">${st.code}</span></td>`;
+    html+=`<td style="padding:6px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums">${st.n}/${TOTAL_PARAMS}</td>`;
+    html+=`<td style="padding:6px"><div style="background:var(--border);border-radius:6px;height:8px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${barColor};border-radius:6px;transition:width .5s"></div></div></td>`;
+    html+=`</tr>`;
+  });
+  html+='</tbody></table>';
+  html+=`<div style="margin-top:10px;font-size:.72rem;color:var(--text3)">Total : ${ranked.length} stations · ${TOTAL_PARAMS} paramètres surveillés · Survolez une ligne pour voir les paramètres mesurés</div>`;
+  document.getElementById('stationRanking').innerHTML=html;
+}
+function buildParamCards(){
+  buildStationRanking();
+  document.getElementById('paramCardsGrid').innerHTML=Object.entries(PARAM_INFO).map(([key,info])=>{
+    const seuilsHtml=info.seuils.map(s=>`<div class="pi-seuil-row"><div class="pi-seuil-dot" style="background:${s.color}"></div><span class="pi-seuil-label">${s.label}</span><span class="pi-seuil-range">${s.range}</span></div>`).join('');
+    const impactsHtml=Object.entries(info.impacts).map(([q,imp])=>`<div class="pi-impact" style="background:${imp.bg}"><span class="pi-impact-icon">${imp.icon}</span><div><b style="font-size:.78rem">${q}</b> — ${imp.text}</div></div>`).join('');
+    return`<div class="param-info"><div class="pi-header" style="background:linear-gradient(145deg,${info.color},${info.color}AA)"><div class="pi-name">${info.icon} ${key.replace(/_/g,' ')}</div><div class="pi-tagline">${info.tagline}</div></div><div class="pi-body"><div><div class="pi-sec-title">Description</div><div class="pi-desc">${info.description}</div></div><div><div class="pi-sec-title">Seuils (${info.unit||'sans unité'})</div><div class="pi-seuils">${seuilsHtml}</div></div><div><div class="pi-sec-title">Impacts selon la qualité</div><div class="pi-impacts">${impactsHtml}</div></div></div></div>`;
+  }).join('');
+}
+ 
+// ══ SECTION 4 — CORRÉLATIONS ═════════════════════════════════════════
+function refreshCorrelations(){const code=document.getElementById('corrStation')?.value;if(!code)return;computeCorrelationMatrix(code);refreshScatter();}
+function pearson(a,b){const n=a.length;if(n<3)return null;const m1=a.reduce((s,v)=>s+v,0)/n,m2=b.reduce((s,v)=>s+v,0)/n;const num=a.reduce((s,v,i)=>s+(v-m1)*(b[i]-m2),0),d1=Math.sqrt(a.reduce((s,v)=>s+(v-m1)**2,0)),d2=Math.sqrt(b.reduce((s,v)=>s+(v-m2)**2,0));return(d1*d2)<0.0001?0:num/(d1*d2);}
+function corrColor(r){if(r===null)return'rgba(0,0,0,0.04)';const abs=Math.abs(r);return r>0?`rgba(14,77,100,${0.07+abs*0.6})`:`rgba(231,111,81,${0.07+abs*0.6})`;}
+function computeCorrelationMatrix(code){
+  const params=['Nitrates','Orthophosphates','Ammonium','Oxygene_dissous','pH','Temperature_eau'];
+  const shortL={Nitrates:'NO₃',Orthophosphates:'PO₄',Ammonium:'NH₄',Oxygene_dissous:'O₂',pH:'pH',Temperature_eau:'T°'};
+  const byDate={};DATA.filter(r=>String(r.code_station)==code&&params.includes(r.label_param)).forEach(r=>{const d=String(r.date_prelevement).substring(0,10);if(!byDate[d])byDate[d]={};byDate[d][r.label_param]=+r.resultat;});
+  const dates=Object.keys(byDate);
+  if(dates.length<3){document.getElementById('corrMatrix').innerHTML='<div class="no-data">Pas assez de données</div>';document.getElementById('corrInterp').innerHTML='<div class="no-data">—</div>';return;}
+  const corrValues={};
+  let html=`<table class="corr-table"><tr><th></th>${params.map(p=>`<th>${shortL[p]}</th>`).join('')}</tr>`;
+  params.forEach((p1,i)=>{
+    html+=`<tr><th style="text-align:right;padding-right:8px;font-size:.68rem">${shortL[p1]}</th>`;
+    params.forEach((p2,j)=>{
+      if(i===j){html+=`<td style="background:rgba(0,0,0,0.03);color:var(--text3)">1.00</td>`;return;}
+      const key=`${p1}|${p2}`;
+      if(corrValues[key]!==undefined){html+=`<td style="background:${corrColor(corrValues[key])}">${corrValues[key]!==null?corrValues[key].toFixed(2):'N/A'}</td>`;return;}
+      const pairs=dates.map(d=>[byDate[d][p1],byDate[d][p2]]).filter(([a,b])=>a!==undefined&&b!==undefined&&!isNaN(a)&&!isNaN(b));
+      const r=pairs.length>=3?pearson(pairs.map(x=>x[0]),pairs.map(x=>x[1])):null;
+      corrValues[key]=r;corrValues[`${p2}|${p1}`]=r;
+      html+=`<td style="background:${corrColor(r)};color:var(--text1)">${r!==null?r.toFixed(2):'N/A'}</td>`;
+    });html+=`</tr>`;
+  });
+  html+=`</table><div style="margin-top:8px;font-size:.68rem;color:var(--text3);display:flex;gap:14px;align-items:center"><span>🔵 Positive</span><span>🔴 Négative</span><span>Intensité = force</span></div>`;
+  document.getElementById('corrMatrix').innerHTML=html;
+  let ih='<div class="corr-interp">';
+  CORR_INTERP.forEach(({p1,p2,dir,text})=>{const r=corrValues[`${p1}|${p2}`];if(r===undefined||r===null)return;const forte=Math.abs(r)>0.5,confirmee=r*dir>0,bg=forte?'rgba(14,77,100,0.05)':'rgba(0,0,0,0.025)';ih+=`<div class="corr-pair" style="background:${bg}"><div class="corr-pair-hd">${p1.replace(/_/g,' ')} ↔ ${p2.replace(/_/g,' ')}</div><div class="corr-pair-sub">r = ${r.toFixed(2)} · ${forte?'Forte':'Faible'} · ${confirmee?'✅ Confirmée':'⚠️ Non observée'}</div><div style="font-size:.77rem;color:var(--text2);line-height:1.5;margin-top:3px">${text}</div></div>`;});
+  ih+='</div>';document.getElementById('corrInterp').innerHTML=ih;
+}
+function refreshScatter(){
+  const code=document.getElementById('corrStation')?.value,px=document.getElementById('scatX')?.value,py=document.getElementById('scatY')?.value;if(!code||!px||!py)return;
+  const byDate={};DATA.filter(r=>String(r.code_station)==code&&(r.label_param===px||r.label_param===py)).forEach(r=>{const d=String(r.date_prelevement).substring(0,10);if(!byDate[d])byDate[d]={};byDate[d][r.label_param]=+r.resultat;});
+  const points=Object.values(byDate).filter(d=>d[px]!==undefined&&d[py]!==undefined&&!isNaN(d[px])&&!isNaN(d[py])).map(d=>({x:d[px],y:d[py]}));
+  if(cScatter)cScatter.destroy();
+  cScatter=new Chart(document.getElementById('chartScatter').getContext('2d'),{type:'scatter',data:{datasets:[{label:`${px} vs ${py}`,data:points,backgroundColor:'rgba(14,77,100,0.3)',borderColor:'rgba(14,77,100,0.6)',pointRadius:5,pointHoverRadius:7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${px}: ${ctx.parsed.x.toFixed(2)} · ${py}: ${ctx.parsed.y.toFixed(2)}`}}},scales:{x:{title:{display:true,text:`${px} (${SEUILS_U[px]||''})`},grid:{color:'rgba(0,0,0,0.04)'},border:{display:false}},y:{title:{display:true,text:`${py} (${SEUILS_U[py]||''})`},grid:{color:'rgba(0,0,0,0.04)'},border:{display:false}}}}});
+}
+ 
+// ══ SECTION 5 — PRÉDICTIONS v4.0 ═════════════════════════════════════
+function refreshPredictions(){
+  const code=document.getElementById('predStation')?.value,param=document.getElementById('predParam')?.value;
+  if(!code||!param)return;
+  const pp=PREDS[code]?.params?.[param];
+  buildConfBanner(pp);buildModelPills(pp);drawPredictions(pp,param);drawMAE(pp,param);
+}
+function buildConfBanner(pp){
+  const el=document.getElementById('confBanner');if(!pp){el.innerHTML='';return;}
+  const conf=pp.confiance||'aucune',unc=pp.incertitude_pct||0,best=pp.meilleur_modele||'—',meteo=pp.meteo_utilisee?'✅':'—';
+  const labels={haute:'Haute confiance',moyenne:'Confiance moyenne',faible:'Faible confiance',aucune:'Données insuffisantes'};
+  const dotColor={haute:'#30D158',moyenne:'#FF9F0A',faible:'#FF453A',aucune:'#AEAEB2'};
+  // Score fiabilite 0-100 : derive du MAE du meilleur modele rapporte a la moyenne observee.
+  // Plus independant que incertitude_pct qui n'existe que pour les modeles globaux.
+  const bestMae = (pp.tous_modeles_mae && pp.meilleur_modele) ? pp.tous_modeles_mae[pp.meilleur_modele] : null;
+  const ymoy = pp.stats ? pp.stats.moy : null;
+  let fiab = null;
+  if (bestMae != null && ymoy != null && Math.abs(ymoy) > 1e-9) {
+    fiab = Math.max(0, Math.min(100, 100 - (bestMae / Math.abs(ymoy)) * 100));
+  }
+  el.innerHTML=`<div class="conf-banner conf-${conf}" style="flex-direction:column;align-items:stretch;gap:7px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="conf-dot" style="background:${dotColor[conf]}"></div>
+      <div style="flex:1"><b>${labels[conf]}</b>${fiab!=null?` &middot; Fiabilité <b>${Math.round(fiab)}%</b>`:''} — Meilleur modèle : <b>${best}</b>${unc>0?` &middot; &plusmn;${unc.toFixed(1)}% incertitude`:''}</div>
+      <div style="font-size:.72rem;opacity:.7">Météo ${meteo}</div>
+    </div>
+    ${fiab!=null?`<div style="height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden">
+      <div style="height:100%;width:${fiab.toFixed(1)}%;background:${dotColor[conf]};border-radius:3px;transition:width .5s cubic-bezier(.22,1,.36,1)"></div>
+    </div>`:''}
+  </div>`;
+}
+let enabledModels=new Set(MODEL_ORDER);
+function buildModelPills(pp){
+  const pillsEl=document.getElementById('modelPills');
+  if(!pp||!pp.tous_modeles_mae){pillsEl.innerHTML='';return;}
+  const available=MODEL_ORDER.filter(m=>pp.tous_modeles_mae[m]!==undefined);
+  Object.keys(pp.tous_modeles_mae).forEach(m=>{if(!MODEL_ORDER.includes(m))available.push(m);});
+  if(!available.length){pillsEl.innerHTML='';return;}
+  // Sync enabledModels with available
+  enabledModels=new Set([...enabledModels].filter(m=>available.includes(m)));
+  if(!enabledModels.size)enabledModels=new Set(available);
+  const allModelPreds=pp.tous_modeles_preds||{};
+  const pills=available.map(function(m){
+    const cfg=MODEL_CFG[m]||{color:'#888',label:m};
+    const isBest=(m===pp.meilleur_modele);
+    const isOn=enabledModels.has(m);
+    const mae=pp.tous_modeles_mae[m];
+    const hasData=!!allModelPreds[m];
+    const label=cfg.label||m;
+    let cls='mpill';
+    if(isOn) cls+=' active';
+    if(!hasData) cls+=' disabled';
+    let styleStr='';
+    if(isOn) styleStr='background:'+cfg.color+';border-color:'+cfg.color+';';
+    if(!hasData) styleStr+=';opacity:.4;cursor:not-allowed;';
+    const onclickAttr=hasData ? 'onclick="toggleModel(\''+m+'\')"' : '';
+    const titleAttr=hasData ? 'Activer/désactiver '+label : 'Prédictions non disponibles';
+    const maeHtml=(mae!=null) ? '<span class="mae-hint">MAE '+mae.toFixed(2)+'</span>' : '';
+    const star=isBest?'★ ':'';
+    return '<span class="'+cls+'" '+onclickAttr+' title="'+titleAttr+'" style="'+styleStr+'">'+star+label+maeHtml+'</span>';
+  });
+  pillsEl.innerHTML=pills.join('')+'<div style="font-size:.68rem;color:var(--text3);margin-top:6px">💡 Cliquez pour activer/désactiver chaque modèle. ★ = meilleur MAE.</div>';
+}
+function toggleModel(m){
+  if(enabledModels.has(m)){if(enabledModels.size>1)enabledModels.delete(m);}
+  else enabledModels.add(m);
+  const code=document.getElementById('predStation')?.value,param=document.getElementById('predParam')?.value;
+  if(!code||!param)return;
+  const pp=PREDS[code]?.params?.[param];
+  buildModelPills(pp);drawPredictions(pp,param);
+}
+function toYM(d){ return String(d||'').substring(0,7); }
+function genTimeline(startYM, endYM){
+  // Génère tous les mois entre startYM et endYM ("YYYY-MM")
+  const [sy,sm]=startYM.split('-').map(Number);
+  const [ey,em]=endYM.split('-').map(Number);
+  const months=[];
+  let y=sy,m=sm;
+  while(y<ey||(y===ey&&m<=em)){
+    months.push(y+'-'+(m<10?'0':'')+m);
+    m++;if(m>12){m=1;y++;}
+  }
+  return months;
+}
+function drawPredictions(pp,param){
+  if(!pp){return;}
+  const hist=pp?.historique||[],u=SEUILS_U[param]||'';
+  const allModelPreds=pp.tous_modeles_preds||{};
+
+  // Fenêtre historique configurable
+  const HIST_MONTHS = parseInt(document.getElementById('predHistWindow')?.value||'24', 10);
+  let histFiltered = hist;
+  if(HIST_MONTHS < 9999 && hist.length > 0){
+    const lastHistDate = hist[hist.length-1].date;
+    const [ly, lm] = lastHistDate.split('-').map(Number);
+    const cutoffYear  = ly - Math.floor(HIST_MONTHS / 12);
+    const cutoffMonth = lm - (HIST_MONTHS % 12);
+    const cutoff = new Date(cutoffYear, cutoffMonth - 1, 1);
+    histFiltered = hist.filter(h => {
+      const [hy, hm] = h.date.split('-').map(Number);
+      return new Date(hy, hm - 1, 1) >= cutoff;
+    });
+    if(histFiltered.length < 3) histFiltered = hist.slice(-3);
+  }
+
+  const modelsToShow=[...enabledModels].filter(m=>allModelPreds[m]?.length);
+
+  // Construire une timeline continue (1 label par mois) pour un espacement proportionnel
+  const allDatesSet=new Set();
+  histFiltered.forEach(h=>allDatesSet.add(toYM(h.date)));
+  modelsToShow.forEach(m=>{(allModelPreds[m]||[]).forEach(p=>allDatesSet.add(toYM(p.date)));});
+  const sortedDates=[...allDatesSet].sort();
+  const timeline = sortedDates.length>=2 ? genTimeline(sortedDates[0],sortedDates[sortedDates.length-1]) : sortedDates;
+
+  // Index rapide mois→position
+  const tIdx=new Map(timeline.map((m,i)=>[m,i]));
+
+  // Dataset historique — remplir les mois avec des données ou null
+  const histMap=new Map(histFiltered.map(h=>[toYM(h.date),h.valeur]));
+  const histData=timeline.map(m=>histMap.get(m)??null);
+
+  // Dernier point historique (pour jonction)
+  const lastHist = histFiltered.length ? histFiltered[histFiltered.length-1] : null;
+  const lastHistYM = lastHist ? toYM(lastHist.date) : null;
+  const sepIdx = lastHistYM ? tIdx.get(lastHistYM) : null;
+
+  const datasets=[
+    {label: HIST_MONTHS>=9999 ? 'Historique complet' : 'Historique ('+HIST_MONTHS+' mois)',
+     data: histData,
+     borderColor:'rgba(0,0,0,0.25)',backgroundColor:'rgba(0,0,0,0.04)',
+     pointRadius:3,tension:0.35,fill:true,borderWidth:2,spanGaps:true}
+  ];
+
+  // Un dataset par modèle — point de jonction + prédictions
+  modelsToShow.forEach(m=>{
+    const cfg=MODEL_CFG[m]||{color:'#888',label:m};
+    const preds=allModelPreds[m]||[];
+    const isBest=(m===pp.meilleur_modele);
+    // Map des prédictions
+    const predMap=new Map(preds.map(p=>[toYM(p.date),p.valeur]));
+    // Remplir la timeline : null partout sauf au point de jonction et aux prédictions
+    const predData=timeline.map((month,i)=>{
+      if(predMap.has(month)) return predMap.get(month);
+      if(month===lastHistYM && lastHist) return lastHist.valeur; // jonction
+      return null;
+    });
+    datasets.push({
+      label:(isBest?'★ ':'')+cfg.label+' (MAE '+(pp.tous_modeles_mae[m]?.toFixed(2)||'—')+')',
+      data: predData,
+      borderColor:cfg.color,backgroundColor:cfg.color+'15',
+      pointRadius:2,tension:0.35,fill:false,borderWidth:isBest?3:2.5,
+      pointBackgroundColor:cfg.color,
+      borderDash:isBest?[]:[5,3],
+      spanGaps:true
+    });
+  });
+
+  const titleEl = document.getElementById('predCardTitle');
+  const nModels=modelsToShow.length;
+  if(titleEl) titleEl.textContent = `Prédictions — ${nModels} modèle${nModels>1?'s':''} — comparaison`;
+
+  if(cPred)cPred.destroy();
+  cPred=new Chart(document.getElementById('chartPred').getContext('2d'),{
+    type:'line',
+    data:{labels:timeline,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:10}},
+        annotation:sepIdx!=null?{annotations:{sepLine:{
+          type:'line',xMin:sepIdx,xMax:sepIdx,
+          borderColor:'rgba(0,0,0,0.2)',borderWidth:1.5,borderDash:[4,4],
+          label:{content:'Dernière mesure →',enabled:true,position:'start',font:{size:10}}
+        }}}:{}
+      },
+      scales:{
+        x:{ticks:{maxTicksLimit:14,font:{size:11}},grid:{display:false},border:{display:false}},
+        y:{title:{display:true,text:`${param} (${u})`,font:{size:11}},
+           grid:{color:'rgba(0,0,0,0.04)'},border:{display:false},
+           min:0}
+      }
+    }
+  });
+}
+function drawMAE(pp,param){
+  const maesRaw=pp?.tous_modeles_mae||{},u=SEUILS_U[param]||'';
+  const rows=MODEL_ORDER.filter(m=>maesRaw[m]!==undefined).map(m=>({m,mae:maesRaw[m],cfg:MODEL_CFG[m]||{color:'#888',label:m}}));
+  Object.entries(maesRaw).forEach(([m,v])=>{if(!MODEL_ORDER.includes(m))rows.push({m,mae:v,cfg:{color:'#888',label:m}});});
+  const valid=rows.filter(r=>r.mae!==null).map(r=>r.mae),minMAE=valid.length?Math.min(...valid):null;
+  if(cMAE)cMAE.destroy();
+  if(!rows.length){document.querySelector('#maeTable tbody').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--text3);padding:12px">Aucun modèle</td></tr>';return;}
+  cMAE=new Chart(document.getElementById('chartMAE').getContext('2d'),{type:'bar',
+    data:{labels:rows.map(r=>r.cfg.label||r.m),datasets:[{label:'MAE',data:rows.map(r=>r.mae),backgroundColor:rows.map(r=>r.cfg.color+'25'),borderColor:rows.map(r=>r.cfg.color),borderWidth:2,borderRadius:8,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:11}}},y:{title:{display:true,text:'MAE'},grid:{color:'rgba(0,0,0,0.04)'},border:{display:false}}}}});
+  document.querySelector('#maeTable tbody').innerHTML=rows.map(({m,mae,cfg})=>{
+    const isBest=mae!==null&&mae===minMAE,isSel=m===pp?.meilleur_modele;
+    return`<tr><td><span class="model-dot" style="background:${cfg.color}"></span>${cfg.label||m}${isSel?'<span style="font-size:.66rem;color:var(--blue);margin-left:5px">▶</span>':''}</td><td style="font-weight:${isBest?700:400};color:${isBest?'#1A7A3A':'var(--text1)'};font-variant-numeric:tabular-nums">${mae!==null?mae.toFixed(4):'—'}</td><td>${isBest?'<span class="best-badge">★ Meilleur</span>':mae!==null?`<span style="color:var(--text3);font-size:.78rem">±${mae.toFixed(3)} ${u}</span>`:'<span style="color:var(--text3)">N/A</span>'}</td></tr>`;
+  }).join('');
+}
+
+// ══ EXPORT PDF ══════════════════════════════════════════════════════
+async function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  if (!jsPDF) {
+    alert("Erreur : jsPDF n'est pas chargé.");
+    return;
+  }
+
+  const code = document.getElementById('selStation')?.value;
+  const param = document.getElementById('selParam')?.value || 'Nitrates';
+  if (!code) { alert("Sélectionnez une station dans l'onglet Exploration."); return; }
+
+  const stationData = PREDS[code] || {};
+  const stationNom = stationData.libelle_station || code;
+  const commune = stationData.libelle_commune || '';
+  const cours = stationData.nom_cours_eau || '';
+  const pp = stationData.params?.[param];
+
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, H = 297;
+  const ML = 15, MR = 15, MT = 15;
+  let y = MT;
+
+  const BLUE = [10, 132, 255];
+  const GRAY = [110, 110, 115];
+  const DARK = [29, 29, 31];
+  const LIGHT_BG = [245, 245, 247];
+  const GREEN = [48, 209, 88];
+  const ORANGE = [255, 159, 10];
+  const RED = [255, 69, 58];
+
+  function setColor(rgb) { doc.setTextColor(...rgb); }
+  function drawLine(y1) {
+    doc.setDrawColor(230, 230, 230);
+    doc.line(ML, y1, W - MR, y1);
+  }
+
+  // EN-TÊTE
+  doc.setFillColor(...BLUE);
+  doc.roundedRect(ML, y, W - ML - MR, 28, 4, 4, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(255, 255, 255);
+  doc.text('VisEauOise — Rapport Station', ML + 8, y + 11);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Généré le ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }), ML + 8, y + 21);
+  y += 36;
+
+  // INFOS STATION
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  setColor(DARK);
+  doc.text(stationNom, ML, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  setColor(GRAY);
+  var infoParts = ['Code : ' + code];
+  if (commune) infoParts.push('Commune : ' + commune);
+  if (cours) infoParts.push("Cours d'eau : " + cours);
+  doc.text(infoParts.join('  ·  '), ML, y);
+  y += 4;
+  if (stationData.latitude && stationData.longitude) {
+    doc.text('Coordonnées : ' + stationData.latitude.toFixed(4) + '°N, ' + stationData.longitude.toFixed(4) + '°E', ML, y);
+    y += 4;
+  }
+  y += 6;
+  drawLine(y); y += 6;
+
+  // STATISTIQUES DU PARAMÈTRE
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  setColor(DARK);
+  doc.text('Paramètre : ' + param.replace(/_/g, ' '), ML, y);
+  y += 7;
+
+  if (pp && pp.stats) {
+    var s = pp.stats;
+    var unit = SEUILS_U[param] || '';
+    doc.setFillColor(...LIGHT_BG);
+    doc.roundedRect(ML, y, W - ML - MR, 18, 3, 3, 'F');
+    doc.setFontSize(9);
+    var colW = (W - ML - MR) / 4;
+    var labels = ['Minimum', 'Maximum', 'Moyenne', 'Mesures'];
+    var values = [s.min + ' ' + unit, s.max + ' ' + unit, s.moy + ' ' + unit, '' + s.n];
+    labels.forEach(function(label, i) {
+      var cx = ML + colW * i + colW / 2;
+      setColor(GRAY);
+      doc.setFont('helvetica', 'normal');
+      doc.text(label, cx, y + 6, { align: 'center' });
+      setColor(BLUE);
+      doc.setFont('helvetica', 'bold');
+      doc.text(values[i], cx, y + 13, { align: 'center' });
+    });
+    y += 24;
+  }
+
+  // CONFIANCE
+  if (pp) {
+    var conf = pp.confiance || 'aucune';
+    var confColor = { haute: GREEN, moyenne: ORANGE, faible: RED, aucune: GRAY };
+    var confLabel = { haute: 'Haute confiance', moyenne: 'Confiance moyenne', faible: 'Faible confiance', aucune: 'Insuffisant' };
+    doc.setFillColor(...(confColor[conf] || GRAY), 30);
+    doc.roundedRect(ML, y, W - ML - MR, 12, 3, 3, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    setColor(confColor[conf] || GRAY);
+    doc.text(confLabel[conf] + '  ·  Meilleur modèle : ' + (pp.meilleur_modele || '—') + '  ·  Incertitude : ±' + (pp.incertitude_pct || 0).toFixed(1) + '%', ML + 4, y + 8);
+    y += 18;
+  }
+
+  // GRAPHIQUE HISTORIQUE
+  try {
+    var chartCanvas = document.getElementById('chartHistorique');
+    if (chartCanvas) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      setColor(DARK);
+      doc.text('Série temporelle historique', ML, y);
+      y += 4;
+      var canvas = await html2canvas(chartCanvas, { scale: 2, backgroundColor: '#FFFFFF' });
+      var imgData = canvas.toDataURL('image/png');
+      var imgW = W - ML - MR;
+      var imgH = imgW * (canvas.height / canvas.width);
+      doc.addImage(imgData, 'PNG', ML, y, imgW, Math.min(imgH, 70));
+      y += Math.min(imgH, 70) + 6;
+    }
+  } catch (e) { console.warn('Capture graphique échouée:', e); }
+
+  // PRÉDICTIONS
+  try {
+    var predCanvas = document.getElementById('chartPred');
+    if (predCanvas && pp && pp.predictions && pp.predictions.length) {
+      if (y > 220) { doc.addPage(); y = MT; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      setColor(DARK);
+      doc.text('Prédictions — ' + (pp.meilleur_modele || 'IA') + ' — 90 jours', ML, y);
+      y += 4;
+      var canvas2 = await html2canvas(predCanvas, { scale: 2, backgroundColor: '#FFFFFF' });
+      var imgData2 = canvas2.toDataURL('image/png');
+      var imgW2 = W - ML - MR;
+      var imgH2 = imgW2 * (canvas2.height / canvas2.width);
+      doc.addImage(imgData2, 'PNG', ML, y, imgW2, Math.min(imgH2, 70));
+      y += Math.min(imgH2, 70) + 6;
+    }
+  } catch (e) { console.warn('Capture prédictions échouée:', e); }
+
+  // TABLEAU DES MODÈLES
+  if (pp && pp.tous_modeles_mae) {
+    if (y > 240) { doc.addPage(); y = MT; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    setColor(DARK);
+    doc.text('Comparaison des modèles', ML, y);
+    y += 6;
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(ML, y, W - ML - MR, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    setColor(GRAY);
+    doc.text('Modèle', ML + 3, y + 5);
+    doc.text('MAE', ML + 60, y + 5);
+    doc.text('Statut', ML + 100, y + 5);
+    y += 8;
+    var maes = pp.tous_modeles_mae;
+    var best = pp.meilleur_modele;
+    var sortedModels = Object.entries(maes).sort(function(a, b) { return (a[1] === null ? 999 : a[1]) - (b[1] === null ? 999 : b[1]); });
+    sortedModels.forEach(function(entry) {
+      var model = entry[0], mae = entry[1];
+      doc.setFont('helvetica', model === best ? 'bold' : 'normal');
+      doc.setFontSize(8);
+      setColor(DARK);
+      doc.text((model === best ? '★ ' : '  ') + model, ML + 3, y + 4);
+      doc.text(mae !== null ? mae.toFixed(4) : '—', ML + 60, y + 4);
+      setColor(model === best ? GREEN : GRAY);
+      doc.text(model === best ? 'Meilleur' : (mae !== null ? 'OK' : 'N/A'), ML + 100, y + 4);
+      drawLine(y + 6);
+      y += 7;
+    });
+    y += 4;
+  }
+
+  // TOUS LES PARAMÈTRES DE LA STATION
+  if (stationData.params && Object.keys(stationData.params).length > 1) {
+    if (y > 220) { doc.addPage(); y = MT; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    setColor(DARK);
+    doc.text('Résumé tous paramètres', ML, y);
+    y += 6;
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(ML, y, W - ML - MR, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    setColor(GRAY);
+    doc.text('Paramètre', ML + 3, y + 5);
+    doc.text('Moy.', ML + 55, y + 5);
+    doc.text('Min–Max', ML + 75, y + 5);
+    doc.text('Modèle', ML + 110, y + 5);
+    doc.text('Confiance', ML + 145, y + 5);
+    y += 8;
+    Object.entries(stationData.params).forEach(function(entry) {
+      var p = entry[0], pdata = entry[1];
+      if (y > 280) { doc.addPage(); y = MT; }
+      var s = pdata.stats || {};
+      var u = SEUILS_U[p] || '';
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      setColor(DARK);
+      doc.text(p.replace(/_/g, ' '), ML + 3, y + 4);
+      doc.text(s.moy !== undefined ? s.moy + ' ' + u : '—', ML + 55, y + 4);
+      doc.text(s.min !== undefined ? s.min + '–' + s.max : '—', ML + 75, y + 4);
+      doc.text(pdata.meilleur_modele || '—', ML + 110, y + 4);
+      var conf2 = pdata.confiance || 'aucune';
+      var cc = { haute: GREEN, moyenne: ORANGE, faible: RED, aucune: GRAY };
+      setColor(cc[conf2] || GRAY);
+      doc.text(conf2, ML + 145, y + 4);
+      drawLine(y + 6);
+      y += 7;
+    });
+  }
+
+  // PIED DE PAGE
+  var totalPages = doc.internal.getNumberOfPages();
+  for (var i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7);
+    setColor(GRAY);
+    doc.text('VisEauOise — UniLaSalle Beauvais — MIR 2024–2025', ML, H - 8);
+    doc.text('Page ' + i + '/' + totalPages, W - MR, H - 8, { align: 'right' });
+  }
+
+  var filename = 'VisEauOise_' + stationNom.replace(/[^a-zA-Z0-9]/g, '_') + '_' + param + '_' + new Date().toISOString().slice(0, 10) + '.pdf';
+  doc.save(filename);
+}
+</script>
+</body>
+</html>
