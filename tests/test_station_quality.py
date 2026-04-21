@@ -265,3 +265,41 @@ class TestComputeStationQuality:
         df = _make_df([])
         result = compute_station_quality(df, today=today, official_params=OFFICIAL_PARAMS)
         assert result["criteria"]["recency"]["label"] == "Aucune date valide"
+
+
+import json
+from pathlib import Path
+
+
+class TestMain:
+    def test_main_writes_valid_json(self, tmp_path, monkeypatch):
+        # CSV minimal
+        csv_path = tmp_path / "master.csv"
+        pd.DataFrame({
+            "code_station": ["A", "A", "B"],
+            "date_prelevement": ["2025-01-15", "2025-02-15", "2008-03-10"],
+            "label_param": ["Nitrates", "pH", "Nitrates"],
+        }).to_csv(csv_path, index=False)
+
+        out_path = tmp_path / "station_quality.json"
+
+        from viseauoise.dashboard.export_station_quality import main
+
+        main(
+            master_csv_path=str(csv_path),
+            output_path=str(out_path),
+            official_params=OFFICIAL_PARAMS,
+            today=datetime(2026, 4, 21),
+        )
+
+        assert out_path.exists()
+        data = json.loads(out_path.read_text(encoding="utf-8"))
+        assert set(data["stations"]) == {"A", "B"}
+        assert data["weights"] == {
+            "volume": 0.25, "coverage": 0.25, "recency": 0.20,
+            "regularity": 0.20, "depth": 0.10,
+        }
+        assert "generated_at" in data
+        # Station A (2 mesures 2025) plus recente que B (1 mesure 2008)
+        assert data["stations"]["A"]["criteria"]["recency"]["score"] >= \
+               data["stations"]["B"]["criteria"]["recency"]["score"]

@@ -9,9 +9,13 @@ Source : data/processed/master_table.csv. La liste canonique des 32
 parametres est lue dans config.yaml (section `parametres`).
 """
 
+import json
 from datetime import datetime
+from pathlib import Path
 
 import pandas as pd
+
+from viseauoise.config import load_config, resolve_path, get_params_cibles, setup_logging
 
 
 WEIGHTS = {
@@ -230,3 +234,51 @@ def _recency_label(recency_score: int) -> str:
         40:  "Mesure 2-5 ans",
         0:   "Aucune mesure recente (> 5 ans)",
     }.get(recency_score, "")
+
+
+def _load_official_params_from_config() -> set:
+    cfg = load_config()
+    return set(get_params_cibles(cfg).values())
+
+
+def main(master_csv_path=None, output_path=None, official_params=None, today=None):
+    """Lit master_table.csv, calcule la qualite de chaque station, ecrit un JSON."""
+    cfg = load_config()
+    log = setup_logging(cfg, name="export_station_quality")
+
+    if master_csv_path is None:
+        master_csv_path = str(resolve_path(cfg["paths"]["master_table"]))
+    if output_path is None:
+        output_path = str(resolve_path("dashboard/station_quality.json"))
+    if official_params is None:
+        official_params = _load_official_params_from_config()
+    if today is None:
+        today = datetime.now()
+
+    log.info("Lecture %s", master_csv_path)
+    df = pd.read_csv(master_csv_path, dtype={"code_station": str}, low_memory=False)
+    if "date_prelevement" in df.columns:
+        df["date_prelevement"] = df["date_prelevement"].astype(str).str.slice(0, 10)
+
+    stations_out = {}
+    for code, sub in df.groupby("code_station", sort=False):
+        if not code or code == "nan":
+            continue
+        stations_out[code] = compute_station_quality(
+            sub[["date_prelevement", "label_param"]].reset_index(drop=True),
+            today=today,
+            official_params=official_params,
+        )
+
+    payload = {
+        "generated_at": today.strftime("%Y-%m-%d"),
+        "weights": WEIGHTS,
+        "stations": stations_out,
+    }
+
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(output_path).write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    log.info("Ecrit %s (%d stations)", output_path, len(stations_out))
