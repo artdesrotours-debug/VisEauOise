@@ -259,6 +259,10 @@ def main(master_csv_path=None, output_path=None, official_params=None, today=Non
     df = pd.read_csv(master_csv_path, dtype={"code_station": str}, low_memory=False)
     if "date_prelevement" in df.columns:
         df["date_prelevement"] = df["date_prelevement"].astype(str).str.slice(0, 10)
+    # Normalisation : NaN -> "", strip des espaces eventuels (codes Hubeau parfois
+    # paddes). Le garde-fou ci-dessous couvre ainsi vide, "nan", et espaces seuls.
+    if "code_station" in df.columns:
+        df["code_station"] = df["code_station"].fillna("").astype(str).str.strip()
 
     stations_out = {}
     for code, sub in df.groupby("code_station", sort=False):

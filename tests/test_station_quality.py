@@ -303,3 +303,30 @@ class TestMain:
         # Station A (2 mesures 2025) plus recente que B (1 mesure 2008)
         assert data["stations"]["A"]["criteria"]["recency"]["score"] >= \
                data["stations"]["B"]["criteria"]["recency"]["score"]
+
+    def test_main_skips_whitespace_and_empty_station_codes(self, tmp_path):
+        # Les codes Hubeau peuvent arriver avec des espaces paddes ou vides.
+        # main() doit les normaliser et les sauter sans creer de cles fantomes.
+        csv_path = tmp_path / "master.csv"
+        pd.DataFrame({
+            "code_station": ["  A  ", "A", "   ", ""],  # "  A  " == "A" apres strip
+            "date_prelevement": ["2025-01-15", "2025-02-15", "2025-03-10", "2025-04-10"],
+            "label_param": ["Nitrates", "pH", "Nitrates", "Nitrates"],
+        }).to_csv(csv_path, index=False)
+
+        out_path = tmp_path / "station_quality.json"
+
+        from viseauoise.dashboard.export_station_quality import main
+
+        main(
+            master_csv_path=str(csv_path),
+            output_path=str(out_path),
+            official_params=OFFICIAL_PARAMS,
+            today=datetime(2026, 4, 21),
+        )
+
+        data = json.loads(out_path.read_text(encoding="utf-8"))
+        # Seule la station "A" doit etre exportee ; vides et espaces sont ignores.
+        assert set(data["stations"]) == {"A"}
+        # Les 2 mesures paddees + propres doivent bien etre fusionnees sous "A".
+        assert data["stations"]["A"]["criteria"]["volume"]["value"] == 2
