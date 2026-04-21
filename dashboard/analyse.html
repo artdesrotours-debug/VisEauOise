@@ -748,13 +748,28 @@ function buildAllSelectors(){
     if(a==='Autres')return 1;if(b==='Autres')return -1;
     return a.localeCompare(b);
   });
+  function qualityPrefix(code){
+    const q = QUALITY?.stations?.[code];
+    if(!q || !Number.isInteger(q.stars)) return '';
+    const filled = '★'.repeat(q.stars);
+    const empty = '☆'.repeat(5 - q.stars);
+    return filled + empty + ' ';
+  }
+  function qualityScoreOf(code){
+    return QUALITY?.stations?.[code]?.score ?? -1;
+  }
   function populateSelect(sel){
     sel.innerHTML='';
     groupKeys.forEach(gk=>{
       const og=document.createElement('optgroup');og.label=gk;
-      groups.get(gk).forEach(s=>{
+      const sorted = [...groups.get(gk)].sort((a,b) => {
+        const sa = qualityScoreOf(a.code), sb = qualityScoreOf(b.code);
+        if (sb !== sa) return sb - sa;
+        return a.nom.localeCompare(b.nom);
+      });
+      sorted.forEach(s=>{
         const o=document.createElement('option');o.value=s.code;
-        o.textContent=`${s.nom}${s.commune?' ('+s.commune+')':''}`;
+        o.textContent=`${qualityPrefix(s.code)}${s.nom}${s.commune?' ('+s.commune+')':''}`;
         og.appendChild(o);
       });
       sel.appendChild(og);
