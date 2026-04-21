@@ -20,12 +20,28 @@ WEIGHTS = {
 
 def score_volume(n: int) -> int:
     """0-100 a partir du nb total de mesures toutes parametres confondus."""
-    raise NotImplementedError
+    if n < 100:
+        return 0
+    if n < 500:
+        return 25
+    if n < 2000:
+        return 50
+    if n < 5000:
+        return 75
+    return 100
 
 
 def score_coverage(n_params: int) -> int:
     """0-100 a partir du nb de parametres distincts parmi les 32 officiels."""
-    raise NotImplementedError
+    if n_params < 5:
+        return 0
+    if n_params < 10:
+        return 30
+    if n_params < 20:
+        return 60
+    if n_params < 30:
+        return 85
+    return 100
 
 
 def score_recency(last_date, today):

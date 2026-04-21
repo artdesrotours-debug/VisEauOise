@@ -36,3 +36,15 @@ class TestScoreVolume:
     ])
     def test_volume_boundaries(self, n, expected):
         assert score_volume(n) == expected
+
+
+class TestScoreCoverage:
+    @pytest.mark.parametrize("n,expected", [
+        (0, 0), (3, 0), (4, 0),
+        (5, 30), (7, 30), (9, 30),
+        (10, 60), (15, 60), (19, 60),
+        (20, 85), (25, 85), (29, 85),
+        (30, 100), (32, 100),
+    ])
+    def test_coverage_boundaries(self, n, expected):
+        assert score_coverage(n) == expected
