@@ -373,6 +373,19 @@ select:focus { outline: none; border-color: var(--blue); }
   .stats-row   { grid-template-columns: repeat(2, 1fr); }
   .season-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+.quality-card { position: relative; }
+.quality-card .stars { font-size: 1.1rem; letter-spacing: 2px; }
+.quality-card .percent { font-size: 1rem; font-weight: 600; margin-left: 6px; color: var(--text2); }
+.quality-card .quality-grade { font-size: .68rem; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+.quality-card details { margin-top: 6px; font-size: .7rem; color: var(--text2); }
+.quality-card details summary { cursor: pointer; color: var(--text3); }
+.quality-card details ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.5; }
+.quality-color-green-dark { color: #1E8E3E; }
+.quality-color-green      { color: #34A853; }
+.quality-color-orange     { color: #F9AB00; }
+.quality-color-red-light  { color: #EA8600; }
+.quality-color-red        { color: #D93025; }
 </style>
 </head>
 <body>
@@ -434,6 +447,7 @@ select:focus { outline: none; border-color: var(--blue); }
   </div>
  
   <div class="stats-row" id="statsRow">
+    <div class="stat-card quality-card" id="qualityCard"><div class="s-label">Fiabilité</div><div class="s-value">—</div></div>
     <div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">—</div></div>
     <div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">—</div></div>
     <div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">—</div></div>
@@ -869,25 +883,69 @@ function refreshExploration(){
   const pp=PREDS[code]?.params?.[param];
   updateStats(code,param,pp);drawHistorique(code,param);drawSaison(code,param);
 }
-function updateStats(code,param,pp){
-  const u=SEUILS_U[param]||'';
+function renderQualityCard(code){
+  const el = document.getElementById('qualityCard');
+  if(!el) return;
+  const q = QUALITY?.stations?.[code];
+  if(!q){
+    el.innerHTML = '<div class="s-label">Fiabilité</div><div class="s-value">—</div>';
+    return;
+  }
+  const stars = '★'.repeat(q.stars) + '☆'.repeat(5 - q.stars);
+  const colorClass = 'quality-color-' + q.color;
+  const c = q.criteria;
+  el.innerHTML = `
+    <div class="s-label">Fiabilité</div>
+    <div class="s-value">
+      <span class="stars ${colorClass}">${stars}</span>
+      <span class="percent">${q.score}%</span>
+    </div>
+    <div class="quality-grade ${colorClass}">Grade ${q.grade}</div>
+    <details>
+      <summary>Détails des critères</summary>
+      <ul>
+        <li>Volume : ${c.volume.label} (${c.volume.score}/100)</li>
+        <li>Couverture : ${c.coverage.label} (${c.coverage.score}/100)</li>
+        <li>Récence : ${c.recency.label} (${c.recency.score}/100)</li>
+        <li>Régularité : ${c.regularity.label} (${c.regularity.score}/100)</li>
+        <li>Historique : ${c.depth.label} (${c.depth.score}/100)</li>
+      </ul>
+    </details>`;
+}
+function updateStats(code, param, pp){
+  renderQualityCard(code);
+  const u = SEUILS_U[param] || '';
+  const baseCards = (cards) => {
+    const q = document.getElementById('qualityCard')?.outerHTML || '';
+    document.getElementById('statsRow').innerHTML = q + cards;
+  };
+
   if(pp?.stats){
-    const s=pp.stats;
-    document.getElementById('statsRow').innerHTML=`
+    const s = pp.stats;
+    baseCards(`
       <div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${s.min}<span class="s-unit">${u}</span></div></div>
       <div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${s.max}<span class="s-unit">${u}</span></div></div>
       <div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${s.moy}<span class="s-unit">${u}</span></div></div>
-      <div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${s.n}</div></div>`;return;
+      <div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${s.n}</div></div>`);
+    return;
   }
-  const vals=DATA.filter(r=>String(r.code_station)==code&&r.label_param===param).map(r=>+r.resultat).filter(v=>!isNaN(v));
-  if(param==='temp_moy_c'){
-    const tv=DATA.filter(r=>String(r.code_station)==code&&r.temp_moy_c!==''&&!isNaN(+r.temp_moy_c)).map(r=>+r.temp_moy_c);
-    if(tv.length){const mn=Math.min(...tv),mx=Math.max(...tv),mo=tv.reduce((a,b)=>a+b,0)/tv.length;
-      document.getElementById('statsRow').innerHTML=`<div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${mn.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${mx.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${mo.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${tv.length}</div></div>`;return;}
+  const vals = DATA.filter(r => String(r.code_station) == code && r.label_param === param)
+    .map(r => +r.resultat).filter(v => !isNaN(v));
+  if(param === 'temp_moy_c'){
+    const tv = DATA.filter(r => String(r.code_station) == code && r.temp_moy_c !== '' && !isNaN(+r.temp_moy_c))
+      .map(r => +r.temp_moy_c);
+    if(tv.length){
+      const mn = Math.min(...tv), mx = Math.max(...tv), mo = tv.reduce((a,b) => a+b, 0)/tv.length;
+      baseCards(`<div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${mn.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${mx.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${mo.toFixed(1)}<span class="s-unit">°C</span></div></div><div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${tv.length}</div></div>`);
+      return;
+    }
   }
-  if(vals.length){const mn=Math.min(...vals),mx=Math.max(...vals),mo=vals.reduce((a,b)=>a+b,0)/vals.length;
-    document.getElementById('statsRow').innerHTML=`<div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${mn.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${mx.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${mo.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${vals.length}</div></div>`;
-  }else{document.getElementById('statsRow').innerHTML='<div class="stat-card"><div class="s-label">—</div><div class="s-value">—</div></div>'.repeat(4);}
+  if(vals.length){
+    const mn = Math.min(...vals), mx = Math.max(...vals), mo = vals.reduce((a,b) => a+b, 0)/vals.length;
+    baseCards(`<div class="stat-card"><div class="s-label">Minimum</div><div class="s-value">${mn.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Maximum</div><div class="s-value">${mx.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Moyenne</div><div class="s-value">${mo.toFixed(2)}<span class="s-unit">${u}</span></div></div><div class="stat-card"><div class="s-label">Mesures</div><div class="s-value">${vals.length}</div></div>`);
+  } else {
+    baseCards('<div class="stat-card"><div class="s-label">—</div><div class="s-value">—</div></div>'.repeat(4));
+  }
 }
 // Construit une timeline mensuelle continue : chaque mois entre debut et fin de mesure.
 // Valeur = moyenne des mesures du mois (null si aucune).
