@@ -1,0 +1,4731 @@
+{
+  "generated_at": "2026-04-21",
+  "weights": {
+    "volume": 0.25,
+    "coverage": 0.25,
+    "recency": 0.2,
+    "regularity": 0.2,
+    "depth": 0.1
+  },
+  "stations": {
+    "3115525": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 54,
+          "score": 0,
+          "label": "54 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2023-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "3 / 190 mois actifs"
+        },
+        "depth": {
+          "value": 15.8,
+          "score": 100,
+          "label": "15.8 ans d'historique"
+        }
+      }
+    },
+    "3115616": {
+      "score": 58,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 289,
+          "score": 25,
+          "label": "289 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "15 / 193 mois actifs"
+        },
+        "depth": {
+          "value": 16.0,
+          "score": 100,
+          "label": "16.0 ans d'historique"
+        }
+      }
+    },
+    "3115630": {
+      "score": 58,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 142,
+          "score": 25,
+          "label": "142 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "7 / 226 mois actifs"
+        },
+        "depth": {
+          "value": 18.8,
+          "score": 100,
+          "label": "18.8 ans d'historique"
+        }
+      }
+    },
+    "3115650": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 46,
+          "score": 0,
+          "label": "46 mesures"
+        },
+        "coverage": {
+          "value": 23,
+          "score": 85,
+          "label": "23 / 32 parametres"
+        },
+        "recency": {
+          "value": "2023-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "3 / 190 mois actifs"
+        },
+        "depth": {
+          "value": 15.8,
+          "score": 100,
+          "label": "15.8 ans d'historique"
+        }
+      }
+    },
+    "3115695": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 28,
+          "score": 0,
+          "label": "28 mesures"
+        },
+        "coverage": {
+          "value": 14,
+          "score": 60,
+          "label": "14 / 32 parametres"
+        },
+        "recency": {
+          "value": "2007-06",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.67,
+          "score": 100,
+          "label": "2 / 3 mois actifs"
+        },
+        "depth": {
+          "value": 0.2,
+          "score": 0,
+          "label": "0.2 ans d'historique"
+        }
+      }
+    },
+    "3115700": {
+      "score": 54,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 124,
+          "score": 25,
+          "label": "124 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "6 / 109 mois actifs"
+        },
+        "depth": {
+          "value": 9.0,
+          "score": 70,
+          "label": "9.0 ans d'historique"
+        }
+      }
+    },
+    "3115930": {
+      "score": 46,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 189,
+          "score": 25,
+          "label": "189 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2022-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "11 / 178 mois actifs"
+        },
+        "depth": {
+          "value": 14.8,
+          "score": 100,
+          "label": "14.8 ans d'historique"
+        }
+      }
+    },
+    "3132555": {
+      "score": 45,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 110,
+          "score": 25,
+          "label": "110 mesures"
+        },
+        "coverage": {
+          "value": 16,
+          "score": 60,
+          "label": "16 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "9 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3132615": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 33,
+          "score": 0,
+          "label": "33 mesures"
+        },
+        "coverage": {
+          "value": 23,
+          "score": 85,
+          "label": "23 / 32 parametres"
+        },
+        "recency": {
+          "value": "2023-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "2 / 110 mois actifs"
+        },
+        "depth": {
+          "value": 9.0,
+          "score": 70,
+          "label": "9.0 ans d'historique"
+        }
+      }
+    },
+    "3132620": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 42,
+          "score": 0,
+          "label": "42 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "3 / 134 mois actifs"
+        },
+        "depth": {
+          "value": 11.1,
+          "score": 100,
+          "label": "11.1 ans d'historique"
+        }
+      }
+    },
+    "3132690": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 45,
+          "score": 0,
+          "label": "45 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "3 / 134 mois actifs"
+        },
+        "depth": {
+          "value": 11.1,
+          "score": 100,
+          "label": "11.1 ans d'historique"
+        }
+      }
+    },
+    "3132733": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 18,
+          "score": 0,
+          "label": "18 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "2 / 49 mois actifs"
+        },
+        "depth": {
+          "value": 4.0,
+          "score": 70,
+          "label": "4.0 ans d'historique"
+        }
+      }
+    },
+    "3132736": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 212,
+          "score": 25,
+          "label": "212 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.07,
+          "score": 0,
+          "label": "13 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3132775": {
+      "score": 49,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 20,
+          "score": 0,
+          "label": "20 mesures"
+        },
+        "coverage": {
+          "value": 20,
+          "score": 85,
+          "label": "20 / 32 parametres"
+        },
+        "recency": {
+          "value": "2023-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3132827": {
+      "score": 62,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 552,
+          "score": 50,
+          "label": "552 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "31 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3132870": {
+      "score": 41,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 131,
+          "score": 25,
+          "label": "131 mesures"
+        },
+        "coverage": {
+          "value": 14,
+          "score": 60,
+          "label": "14 / 32 parametres"
+        },
+        "recency": {
+          "value": "2006-10",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "10 / 10 mois actifs"
+        },
+        "depth": {
+          "value": 0.7,
+          "score": 0,
+          "label": "0.7 ans d'historique"
+        }
+      }
+    },
+    "3132909": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 211,
+          "score": 25,
+          "label": "211 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "12 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3132976": {
+      "score": 62,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 582,
+          "score": 50,
+          "label": "582 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "35 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3133000": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 797,
+          "score": 50,
+          "label": "797 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.17,
+          "score": 0,
+          "label": "41 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.1,
+          "score": 100,
+          "label": "20.1 ans d'historique"
+        }
+      }
+    },
+    "3133040": {
+      "score": 22,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 22,
+          "score": 0,
+          "label": "22 mesures"
+        },
+        "coverage": {
+          "value": 18,
+          "score": 60,
+          "label": "18 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "2 / 86 mois actifs"
+        },
+        "depth": {
+          "value": 7.1,
+          "score": 70,
+          "label": "7.1 ans d'historique"
+        }
+      }
+    },
+    "3133140": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 52,
+          "score": 0,
+          "label": "52 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "5 / 134 mois actifs"
+        },
+        "depth": {
+          "value": 11.1,
+          "score": 100,
+          "label": "11.1 ans d'historique"
+        }
+      }
+    },
+    "3133155": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2014-01",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3133415": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 44,
+          "score": 0,
+          "label": "44 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "2 / 98 mois actifs"
+        },
+        "depth": {
+          "value": 8.0,
+          "score": 70,
+          "label": "8.0 ans d'historique"
+        }
+      }
+    },
+    "3133435": {
+      "score": 18,
+      "grade": "E",
+      "stars": 1,
+      "color": "red",
+      "criteria": {
+        "volume": {
+          "value": 16,
+          "score": 0,
+          "label": "16 mesures"
+        },
+        "coverage": {
+          "value": 14,
+          "score": 60,
+          "label": "14 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "2 / 26 mois actifs"
+        },
+        "depth": {
+          "value": 2.1,
+          "score": 30,
+          "label": "2.1 ans d'historique"
+        }
+      }
+    },
+    "3133474": {
+      "score": 41,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 177,
+          "score": 25,
+          "label": "177 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "8 / 152 mois actifs"
+        },
+        "depth": {
+          "value": 12.6,
+          "score": 100,
+          "label": "12.6 ans d'historique"
+        }
+      }
+    },
+    "3133595": {
+      "score": 49,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3133670": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 437,
+          "score": 25,
+          "label": "437 mesures"
+        },
+        "coverage": {
+          "value": 23,
+          "score": 85,
+          "label": "23 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "29 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3133690": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 195,
+          "score": 25,
+          "label": "195 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "11 / 194 mois actifs"
+        },
+        "depth": {
+          "value": 16.1,
+          "score": 100,
+          "label": "16.1 ans d'historique"
+        }
+      }
+    },
+    "3133797": {
+      "score": 22,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 19,
+          "score": 0,
+          "label": "19 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "2 / 86 mois actifs"
+        },
+        "depth": {
+          "value": 7.1,
+          "score": 70,
+          "label": "7.1 ans d'historique"
+        }
+      }
+    },
+    "3133850": {
+      "score": 76,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 1550,
+          "score": 50,
+          "label": "1550 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.2,
+          "score": 40,
+          "label": "49 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.1,
+          "score": 100,
+          "label": "20.1 ans d'historique"
+        }
+      }
+    },
+    "3133890": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 53,
+          "score": 0,
+          "label": "53 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3133908": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 56,
+          "score": 0,
+          "label": "56 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "3 / 49 mois actifs"
+        },
+        "depth": {
+          "value": 4.0,
+          "score": 70,
+          "label": "4.0 ans d'historique"
+        }
+      }
+    },
+    "3133937": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 799,
+          "score": 50,
+          "label": "799 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.16,
+          "score": 0,
+          "label": "39 / 240 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3134000": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 857,
+          "score": 50,
+          "label": "857 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.18,
+          "score": 0,
+          "label": "43 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.1,
+          "score": 100,
+          "label": "20.1 ans d'historique"
+        }
+      }
+    },
+    "3134226": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 29,
+          "score": 0,
+          "label": "29 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3134575": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 14,
+          "score": 0,
+          "label": "14 mesures"
+        },
+        "coverage": {
+          "value": 14,
+          "score": 60,
+          "label": "14 / 32 parametres"
+        },
+        "recency": {
+          "value": "2022-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3134578": {
+      "score": 23,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 30,
+          "score": 0,
+          "label": "30 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "2 / 13 mois actifs"
+        },
+        "depth": {
+          "value": 1.0,
+          "score": 0,
+          "label": "1.0 ans d'historique"
+        }
+      }
+    },
+    "3134595": {
+      "score": 48,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 120,
+          "score": 25,
+          "label": "120 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.09,
+          "score": 0,
+          "label": "7 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3134617": {
+      "score": 30,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 65,
+          "score": 0,
+          "label": "65 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "5 / 60 mois actifs"
+        },
+        "depth": {
+          "value": 4.9,
+          "score": 70,
+          "label": "4.9 ans d'historique"
+        }
+      }
+    },
+    "3134618": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 59,
+          "score": 0,
+          "label": "59 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "3 / 122 mois actifs"
+        },
+        "depth": {
+          "value": 10.0,
+          "score": 100,
+          "label": "10.0 ans d'historique"
+        }
+      }
+    },
+    "3134665": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2020-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3134708": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 233,
+          "score": 25,
+          "label": "233 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "12 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3134727": {
+      "score": 33,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 30,
+          "score": 0,
+          "label": "30 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "2 / 122 mois actifs"
+        },
+        "depth": {
+          "value": 10.0,
+          "score": 100,
+          "label": "10.0 ans d'historique"
+        }
+      }
+    },
+    "3134728": {
+      "score": 30,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 62,
+          "score": 0,
+          "label": "62 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "5 / 60 mois actifs"
+        },
+        "depth": {
+          "value": 4.9,
+          "score": 70,
+          "label": "4.9 ans d'historique"
+        }
+      }
+    },
+    "3134730": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 838,
+          "score": 50,
+          "label": "838 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.18,
+          "score": 0,
+          "label": "43 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3134790": {
+      "score": 39,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 59,
+          "score": 0,
+          "label": "59 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "3 / 122 mois actifs"
+        },
+        "depth": {
+          "value": 10.0,
+          "score": 100,
+          "label": "10.0 ans d'historique"
+        }
+      }
+    },
+    "3134795": {
+      "score": 30,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 67,
+          "score": 0,
+          "label": "67 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "5 / 60 mois actifs"
+        },
+        "depth": {
+          "value": 4.9,
+          "score": 70,
+          "label": "4.9 ans d'historique"
+        }
+      }
+    },
+    "3134800": {
+      "score": 62,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 638,
+          "score": 50,
+          "label": "638 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.16,
+          "score": 0,
+          "label": "37 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3135000": {
+      "score": 62,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 596,
+          "score": 50,
+          "label": "596 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.14,
+          "score": 0,
+          "label": "33 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3135360": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 92,
+          "score": 0,
+          "label": "92 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "4 / 110 mois actifs"
+        },
+        "depth": {
+          "value": 9.1,
+          "score": 70,
+          "label": "9.1 ans d'historique"
+        }
+      }
+    },
+    "3135860": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 80,
+          "score": 0,
+          "label": "80 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "4 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3135940": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 44,
+          "score": 0,
+          "label": "44 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.02,
+          "score": 0,
+          "label": "2 / 98 mois actifs"
+        },
+        "depth": {
+          "value": 8.0,
+          "score": 70,
+          "label": "8.0 ans d'historique"
+        }
+      }
+    },
+    "3136000": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 730,
+          "score": 50,
+          "label": "730 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.16,
+          "score": 0,
+          "label": "36 / 229 mois actifs"
+        },
+        "depth": {
+          "value": 19.0,
+          "score": 100,
+          "label": "19.0 ans d'historique"
+        }
+      }
+    },
+    "3136600": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 219,
+          "score": 25,
+          "label": "219 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "12 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3136840": {
+      "score": 48,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 120,
+          "score": 25,
+          "label": "120 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "5 / 110 mois actifs"
+        },
+        "depth": {
+          "value": 9.1,
+          "score": 70,
+          "label": "9.1 ans d'historique"
+        }
+      }
+    },
+    "3137000": {
+      "score": 62,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 533,
+          "score": 50,
+          "label": "533 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "30 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3137290": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 413,
+          "score": 25,
+          "label": "413 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "29 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.2,
+          "score": 100,
+          "label": "19.2 ans d'historique"
+        }
+      }
+    },
+    "3137402": {
+      "score": 49,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3137623": {
+      "score": 28,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 73,
+          "score": 0,
+          "label": "73 mesures"
+        },
+        "coverage": {
+          "value": 27,
+          "score": 85,
+          "label": "27 / 32 parametres"
+        },
+        "recency": {
+          "value": "2019-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "4 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3137906": {
+      "score": 49,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3138390": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 735,
+          "score": 50,
+          "label": "735 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "37 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3138410": {
+      "score": 38,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 41,
+          "score": 0,
+          "label": "41 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "2 / 26 mois actifs"
+        },
+        "depth": {
+          "value": 2.1,
+          "score": 30,
+          "label": "2.1 ans d'historique"
+        }
+      }
+    },
+    "3140318": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2015-01",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3140320": {
+      "score": 21,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 41,
+          "score": 0,
+          "label": "41 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "2 / 13 mois actifs"
+        },
+        "depth": {
+          "value": 1.0,
+          "score": 0,
+          "label": "1.0 ans d'historique"
+        }
+      }
+    },
+    "3154745": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 56,
+          "score": 0,
+          "label": "56 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2022-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 85 mois actifs"
+        },
+        "depth": {
+          "value": 7.0,
+          "score": 70,
+          "label": "7.0 ans d'historique"
+        }
+      }
+    },
+    "3154840": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 84,
+          "score": 0,
+          "label": "84 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "4 / 121 mois actifs"
+        },
+        "depth": {
+          "value": 10.0,
+          "score": 70,
+          "label": "10.0 ans d'historique"
+        }
+      }
+    },
+    "3155000": {
+      "score": 41,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 118,
+          "score": 25,
+          "label": "118 mesures"
+        },
+        "coverage": {
+          "value": 14,
+          "score": 60,
+          "label": "14 / 32 parametres"
+        },
+        "recency": {
+          "value": "2006-09",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "9 / 9 mois actifs"
+        },
+        "depth": {
+          "value": 0.7,
+          "score": 0,
+          "label": "0.7 ans d'historique"
+        }
+      }
+    },
+    "3155040": {
+      "score": 61,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 324,
+          "score": 25,
+          "label": "324 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "16 / 205 mois actifs"
+        },
+        "depth": {
+          "value": 17.0,
+          "score": 100,
+          "label": "17.0 ans d'historique"
+        }
+      }
+    },
+    "3155345": {
+      "score": 61,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 399,
+          "score": 25,
+          "label": "399 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "17 / 205 mois actifs"
+        },
+        "depth": {
+          "value": 17.0,
+          "score": 100,
+          "label": "17.0 ans d'historique"
+        }
+      }
+    },
+    "3155470": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 687,
+          "score": 50,
+          "label": "687 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.14,
+          "score": 0,
+          "label": "34 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3155600": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 113,
+          "score": 25,
+          "label": "113 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-01",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "5 / 109 mois actifs"
+        },
+        "depth": {
+          "value": 9.0,
+          "score": 70,
+          "label": "9.0 ans d'historique"
+        }
+      }
+    },
+    "3155725": {
+      "score": 54,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 122,
+          "score": 25,
+          "label": "122 mesures"
+        },
+        "coverage": {
+          "value": 27,
+          "score": 85,
+          "label": "27 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.12,
+          "score": 0,
+          "label": "6 / 49 mois actifs"
+        },
+        "depth": {
+          "value": 4.0,
+          "score": 70,
+          "label": "4.0 ans d'historique"
+        }
+      }
+    },
+    "3155792": {
+      "score": 21,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 41,
+          "score": 0,
+          "label": "41 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-01",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "2 / 13 mois actifs"
+        },
+        "depth": {
+          "value": 1.0,
+          "score": 0,
+          "label": "1.0 ans d'historique"
+        }
+      }
+    },
+    "3156000": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 1535,
+          "score": 50,
+          "label": "1535 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.2,
+          "score": 0,
+          "label": "48 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3162150": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 64,
+          "score": 0,
+          "label": "64 mesures"
+        },
+        "coverage": {
+          "value": 22,
+          "score": 85,
+          "label": "22 / 32 parametres"
+        },
+        "recency": {
+          "value": "2006-08",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.57,
+          "score": 70,
+          "label": "4 / 7 mois actifs"
+        },
+        "depth": {
+          "value": 0.5,
+          "score": 0,
+          "label": "0.5 ans d'historique"
+        }
+      }
+    },
+    "3162240": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 805,
+          "score": 50,
+          "label": "805 mesures"
+        },
+        "coverage": {
+          "value": 31,
+          "score": 100,
+          "label": "31 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.17,
+          "score": 0,
+          "label": "42 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3162325": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 167,
+          "score": 25,
+          "label": "167 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "9 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3162365": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 400,
+          "score": 25,
+          "label": "400 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.11,
+          "score": 0,
+          "label": "25 / 218 mois actifs"
+        },
+        "depth": {
+          "value": 18.1,
+          "score": 100,
+          "label": "18.1 ans d'historique"
+        }
+      }
+    },
+    "3162430": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 100,
+          "score": 25,
+          "label": "100 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-03",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "8 / 63 mois actifs"
+        },
+        "depth": {
+          "value": 5.2,
+          "score": 70,
+          "label": "5.2 ans d'historique"
+        }
+      }
+    },
+    "3162700": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 105,
+          "score": 25,
+          "label": "105 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-03",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.11,
+          "score": 0,
+          "label": "7 / 63 mois actifs"
+        },
+        "depth": {
+          "value": 5.2,
+          "score": 70,
+          "label": "5.2 ans d'historique"
+        }
+      }
+    },
+    "3162900": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 239,
+          "score": 25,
+          "label": "239 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-03",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.07,
+          "score": 0,
+          "label": "14 / 201 mois actifs"
+        },
+        "depth": {
+          "value": 16.7,
+          "score": 100,
+          "label": "16.7 ans d'historique"
+        }
+      }
+    },
+    "3163000": {
+      "score": 62,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 616,
+          "score": 50,
+          "label": "616 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "35 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3163300": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 526,
+          "score": 50,
+          "label": "526 mesures"
+        },
+        "coverage": {
+          "value": 31,
+          "score": 100,
+          "label": "31 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.14,
+          "score": 0,
+          "label": "34 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3163400": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 275,
+          "score": 25,
+          "label": "275 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.07,
+          "score": 0,
+          "label": "17 / 229 mois actifs"
+        },
+        "depth": {
+          "value": 19.0,
+          "score": 100,
+          "label": "19.0 ans d'historique"
+        }
+      }
+    },
+    "3163742": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3163750": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 785,
+          "score": 50,
+          "label": "785 mesures"
+        },
+        "coverage": {
+          "value": 31,
+          "score": 100,
+          "label": "31 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.17,
+          "score": 0,
+          "label": "42 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3163805": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3163820": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 64,
+          "score": 0,
+          "label": "64 mesures"
+        },
+        "coverage": {
+          "value": 22,
+          "score": 85,
+          "label": "22 / 32 parametres"
+        },
+        "recency": {
+          "value": "2006-08",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.57,
+          "score": 70,
+          "label": "4 / 7 mois actifs"
+        },
+        "depth": {
+          "value": 0.5,
+          "score": 0,
+          "label": "0.5 ans d'historique"
+        }
+      }
+    },
+    "3164130": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 43,
+          "score": 0,
+          "label": "43 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3164178": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 43,
+          "score": 0,
+          "label": "43 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3164180": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 655,
+          "score": 50,
+          "label": "655 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.14,
+          "score": 0,
+          "label": "32 / 229 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3164184": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3164218": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 43,
+          "score": 0,
+          "label": "43 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3164250": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3164285": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 328,
+          "score": 25,
+          "label": "328 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.09,
+          "score": 0,
+          "label": "20 / 228 mois actifs"
+        },
+        "depth": {
+          "value": 19.0,
+          "score": 100,
+          "label": "19.0 ans d'historique"
+        }
+      }
+    },
+    "3164330": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 350,
+          "score": 25,
+          "label": "350 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.11,
+          "score": 0,
+          "label": "24 / 218 mois actifs"
+        },
+        "depth": {
+          "value": 18.1,
+          "score": 100,
+          "label": "18.1 ans d'historique"
+        }
+      }
+    },
+    "3164714": {
+      "score": 48,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 70,
+          "score": 0,
+          "label": "70 mesures"
+        },
+        "coverage": {
+          "value": 25,
+          "score": 85,
+          "label": "25 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.07,
+          "score": 0,
+          "label": "4 / 60 mois actifs"
+        },
+        "depth": {
+          "value": 4.9,
+          "score": 70,
+          "label": "4.9 ans d'historique"
+        }
+      }
+    },
+    "3164900": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 24,
+          "score": 0,
+          "label": "24 mesures"
+        },
+        "coverage": {
+          "value": 17,
+          "score": 60,
+          "label": "17 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3165011": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3165020": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 807,
+          "score": 50,
+          "label": "807 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.17,
+          "score": 0,
+          "label": "42 / 241 mois actifs"
+        },
+        "depth": {
+          "value": 20.0,
+          "score": 100,
+          "label": "20.0 ans d'historique"
+        }
+      }
+    },
+    "3165200": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 152,
+          "score": 25,
+          "label": "152 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.06,
+          "score": 0,
+          "label": "11 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3165295": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 209,
+          "score": 25,
+          "label": "209 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "10 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3165339": {
+      "score": 36,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 30,
+          "score": 0,
+          "label": "30 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "2 / 49 mois actifs"
+        },
+        "depth": {
+          "value": 4.0,
+          "score": 70,
+          "label": "4.0 ans d'historique"
+        }
+      }
+    },
+    "3165387": {
+      "score": 19,
+      "grade": "E",
+      "stars": 1,
+      "color": "red",
+      "criteria": {
+        "volume": {
+          "value": 7,
+          "score": 0,
+          "label": "7 mesures"
+        },
+        "coverage": {
+          "value": 7,
+          "score": 30,
+          "label": "7 / 32 parametres"
+        },
+        "recency": {
+          "value": "2019-02",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3165390": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 129,
+          "score": 25,
+          "label": "129 mesures"
+        },
+        "coverage": {
+          "value": 25,
+          "score": 85,
+          "label": "25 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "10 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3165560": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 23,
+          "score": 0,
+          "label": "23 mesures"
+        },
+        "coverage": {
+          "value": 21,
+          "score": 85,
+          "label": "21 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3165685": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 25,
+          "score": 0,
+          "label": "25 mesures"
+        },
+        "coverage": {
+          "value": 21,
+          "score": 85,
+          "label": "21 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3165895": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 132,
+          "score": 25,
+          "label": "132 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "9 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.6,
+          "score": 100,
+          "label": "16.6 ans d'historique"
+        }
+      }
+    },
+    "3166050": {
+      "score": 68,
+      "grade": "B",
+      "stars": 4,
+      "color": "green",
+      "criteria": {
+        "volume": {
+          "value": 672,
+          "score": 50,
+          "label": "672 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2026-01",
+          "score": 100,
+          "label": "Mesure recente (< 6 mois)"
+        },
+        "regularity": {
+          "value": 0.14,
+          "score": 0,
+          "label": "32 / 229 mois actifs"
+        },
+        "depth": {
+          "value": 19.0,
+          "score": 100,
+          "label": "19.0 ans d'historique"
+        }
+      }
+    },
+    "3166490": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 496,
+          "score": 25,
+          "label": "496 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.12,
+          "score": 0,
+          "label": "27 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.2,
+          "score": 100,
+          "label": "19.2 ans d'historique"
+        }
+      }
+    },
+    "3167150": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 16,
+          "score": 0,
+          "label": "16 mesures"
+        },
+        "coverage": {
+          "value": 16,
+          "score": 60,
+          "label": "16 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167160": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167230": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 16,
+          "score": 0,
+          "label": "16 mesures"
+        },
+        "coverage": {
+          "value": 16,
+          "score": 60,
+          "label": "16 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167249": {
+      "score": 41,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 28,
+          "score": 0,
+          "label": "28 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2019-01",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167255": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167330": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167350": {
+      "score": 55,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 407,
+          "score": 25,
+          "label": "407 mesures"
+        },
+        "coverage": {
+          "value": 30,
+          "score": 100,
+          "label": "30 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.1,
+          "score": 0,
+          "label": "22 / 228 mois actifs"
+        },
+        "depth": {
+          "value": 19.0,
+          "score": 100,
+          "label": "19.0 ans d'historique"
+        }
+      }
+    },
+    "3167378": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 14,
+          "score": 0,
+          "label": "14 mesures"
+        },
+        "coverage": {
+          "value": 14,
+          "score": 60,
+          "label": "14 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167430": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167492": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 16,
+          "score": 0,
+          "label": "16 mesures"
+        },
+        "coverage": {
+          "value": 16,
+          "score": 60,
+          "label": "16 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167600": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167683": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3167740": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 84,
+          "score": 0,
+          "label": "84 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.05,
+          "score": 0,
+          "label": "4 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3167820": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 395,
+          "score": 25,
+          "label": "395 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.11,
+          "score": 0,
+          "label": "26 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3168000": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3168035": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 459,
+          "score": 25,
+          "label": "459 mesures"
+        },
+        "coverage": {
+          "value": 23,
+          "score": 85,
+          "label": "23 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "30 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3168085": {
+      "score": 43,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 15,
+          "score": 0,
+          "label": "15 mesures"
+        },
+        "coverage": {
+          "value": 15,
+          "score": 60,
+          "label": "15 / 32 parametres"
+        },
+        "recency": {
+          "value": "2024-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 1.0,
+          "score": 100,
+          "label": "1 / 1 mois actifs"
+        },
+        "depth": {
+          "value": 0.0,
+          "score": 0,
+          "label": "Moins d'un an"
+        }
+      }
+    },
+    "3175500": {
+      "score": 35,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 48,
+          "score": 0,
+          "label": "48 mesures"
+        },
+        "coverage": {
+          "value": 12,
+          "score": 60,
+          "label": "12 / 32 parametres"
+        },
+        "recency": {
+          "value": "2006-07",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.8,
+          "score": 100,
+          "label": "4 / 5 mois actifs"
+        },
+        "depth": {
+          "value": 0.3,
+          "score": 0,
+          "label": "0.3 ans d'historique"
+        }
+      }
+    },
+    "3176110": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 66,
+          "score": 0,
+          "label": "66 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3176220": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 66,
+          "score": 0,
+          "label": "66 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3176290": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 285,
+          "score": 25,
+          "label": "285 mesures"
+        },
+        "coverage": {
+          "value": 27,
+          "score": 85,
+          "label": "27 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.08,
+          "score": 0,
+          "label": "16 / 200 mois actifs"
+        },
+        "depth": {
+          "value": 16.5,
+          "score": 100,
+          "label": "16.5 ans d'historique"
+        }
+      }
+    },
+    "3176297": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 66,
+          "score": 0,
+          "label": "66 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3176305": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 66,
+          "score": 0,
+          "label": "66 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3176360": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 66,
+          "score": 0,
+          "label": "66 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3176470": {
+      "score": 58,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 595,
+          "score": 50,
+          "label": "595 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.15,
+          "score": 0,
+          "label": "34 / 230 mois actifs"
+        },
+        "depth": {
+          "value": 19.1,
+          "score": 100,
+          "label": "19.1 ans d'historique"
+        }
+      }
+    },
+    "3176689": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 66,
+          "score": 0,
+          "label": "66 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "3 / 73 mois actifs"
+        },
+        "depth": {
+          "value": 6.0,
+          "score": 70,
+          "label": "6.0 ans d'historique"
+        }
+      }
+    },
+    "3176745": {
+      "score": 52,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 477,
+          "score": 25,
+          "label": "477 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.13,
+          "score": 0,
+          "label": "29 / 229 mois actifs"
+        },
+        "depth": {
+          "value": 19.0,
+          "score": 100,
+          "label": "19.0 ans d'historique"
+        }
+      }
+    },
+    "3177400": {
+      "score": 45,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 93,
+          "score": 0,
+          "label": "93 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "4 / 146 mois actifs"
+        },
+        "depth": {
+          "value": 12.1,
+          "score": 100,
+          "label": "12.1 ans d'historique"
+        }
+      }
+    },
+    "3207220": {
+      "score": 38,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 285,
+          "score": 25,
+          "label": "285 mesures"
+        },
+        "coverage": {
+          "value": 27,
+          "score": 85,
+          "label": "27 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-01",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.11,
+          "score": 0,
+          "label": "18 / 169 mois actifs"
+        },
+        "depth": {
+          "value": 14.0,
+          "score": 100,
+          "label": "14.0 ans d'historique"
+        }
+      }
+    },
+    "3207285": {
+      "score": 28,
+      "grade": "D",
+      "stars": 2,
+      "color": "red-light",
+      "criteria": {
+        "volume": {
+          "value": 31,
+          "score": 0,
+          "label": "31 mesures"
+        },
+        "coverage": {
+          "value": 26,
+          "score": 85,
+          "label": "26 / 32 parametres"
+        },
+        "recency": {
+          "value": "2021-01",
+          "score": 0,
+          "label": "Aucune mesure recente (> 5 ans)"
+        },
+        "regularity": {
+          "value": 0.04,
+          "score": 0,
+          "label": "2 / 49 mois actifs"
+        },
+        "depth": {
+          "value": 4.0,
+          "score": 70,
+          "label": "4.0 ans d'historique"
+        }
+      }
+    },
+    "3277651": {
+      "score": 42,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 53,
+          "score": 0,
+          "label": "53 mesures"
+        },
+        "coverage": {
+          "value": 29,
+          "score": 85,
+          "label": "29 / 32 parametres"
+        },
+        "recency": {
+          "value": "2025-02",
+          "score": 70,
+          "label": "Mesure 1-2 ans"
+        },
+        "regularity": {
+          "value": 0.03,
+          "score": 0,
+          "label": "2 / 74 mois actifs"
+        },
+        "depth": {
+          "value": 6.1,
+          "score": 70,
+          "label": "6.1 ans d'historique"
+        }
+      }
+    },
+    "3277658": {
+      "score": 46,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 269,
+          "score": 25,
+          "label": "269 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2023-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.07,
+          "score": 0,
+          "label": "14 / 192 mois actifs"
+        },
+        "depth": {
+          "value": 15.9,
+          "score": 100,
+          "label": "15.9 ans d'historique"
+        }
+      }
+    },
+    "3277728": {
+      "score": 46,
+      "grade": "C",
+      "stars": 3,
+      "color": "orange",
+      "criteria": {
+        "volume": {
+          "value": 276,
+          "score": 25,
+          "label": "276 mesures"
+        },
+        "coverage": {
+          "value": 28,
+          "score": 85,
+          "label": "28 / 32 parametres"
+        },
+        "recency": {
+          "value": "2023-02",
+          "score": 40,
+          "label": "Mesure 2-5 ans"
+        },
+        "regularity": {
+          "value": 0.07,
+          "score": 0,
+          "label": "14 / 192 mois actifs"
+        },
+        "depth": {
+          "value": 15.9,
+          "score": 100,
+          "label": "15.9 ans d'historique"
+        }
+      }
+    }
+  }
+}
