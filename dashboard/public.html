@@ -298,11 +298,63 @@ nav {
 /* Animation entrée */
 @keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .anim { animation:slideIn .3s ease both; }
+
+/* ── HAMBURGER (mobile only) ── */
+.nav-mobile-toggle {
+  display:none; background:none; border:none; cursor:pointer;
+  width:36px; height:36px; border-radius:50%;
+  align-items:center; justify-content:center;
+  font-size:1.3rem; color:var(--blue-deep);
+  transition:background .15s;
+}
+.nav-mobile-toggle:hover { background:rgba(14,77,100,0.08); }
+
+/* ── BACKDROP (mobile sidebar overlay) ── */
+.sidebar-backdrop {
+  display:none; position:fixed;
+  top:var(--nav-h); left:0; right:0; bottom:0;
+  background:rgba(0,0,0,0.4); z-index:700;
+  opacity:0; transition:opacity .3s;
+}
+.sidebar-backdrop.show { display:block; opacity:1; }
+
+/* ══════════════ MOBILE PORTRAIT (≤ 768px) ══════════════ */
+@media (max-width: 768px) {
+  .nav-mobile-toggle { display:flex; }
+  nav { padding:0 12px; gap:8px; }
+  .nav-page, .nav-sep { display:none; }
+  .nav-btn { padding:5px 10px; font-size:0.68rem; }
+  .nav-btn .nav-btn-long { display:none; }
+
+  .layout { display:block; height:auto; }
+  .sidebar {
+    position:fixed; top:var(--nav-h); bottom:0; left:0;
+    width:88%; max-width:340px; z-index:800;
+    transform:translateX(-100%);
+    transition:transform .3s cubic-bezier(.32,.72,0,1);
+    box-shadow:6px 0 30px rgba(0,0,0,0.18);
+  }
+  .sidebar.open { transform:translateX(0); }
+
+  #map {
+    position:fixed; top:var(--nav-h); left:0; right:0; bottom:0;
+    width:100%; height:auto;
+  }
+
+  .panel { width:100%; max-width:100%; }
+
+  /* Échelle plus compacte sur mobile */
+  .echelle-bloc { padding:12px; }
+  .niv-emoji { font-size:0.95rem; }
+  .niv-label { font-size:0.55rem; }
+  .niv-desc  { display:none; }
+}
 </style>
 </head>
 <body>
 
 <nav>
+  <button class="nav-mobile-toggle" id="navToggle" onclick="toggleSidebar()" aria-label="Filtres">≡</button>
   <a href="index.html" class="nav-logo">
     <div class="nav-icon">💧</div>
     <span class="nav-brand">VisEauOise</span>
@@ -310,9 +362,11 @@ nav {
   <div class="nav-sep"></div>
   <span class="nav-page">Qualité de l'eau</span>
   <div class="nav-space"></div>
-  <a href="analyse.html" class="nav-btn">📊 Analyse scientifique</a>
-  <a href="methodologie.html" class="nav-btn" style="background:#5E5CE6">🔬 Méthodo</a>
+  <a href="analyse.html" class="nav-btn">📊<span class="nav-btn-long"> Analyse scientifique</span></a>
+  <a href="methodologie.html" class="nav-btn" style="background:#5E5CE6">🔬<span class="nav-btn-long"> Méthodo</span></a>
 </nav>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 
 <div class="layout">
   <div class="sidebar">
@@ -569,6 +623,7 @@ function selectStation(code) {
   const st = byStation[code]; if (!st) return;
   persistStation(code);
   buildList(); buildMarkers();
+  if (window.innerWidth <= 768) closeSidebar();
   if (st.lat && st.lon) map.setView([st.lat, st.lon], 13, {animate:true, duration:0.6});
 
   document.getElementById('pName').textContent = st.nom;
@@ -685,6 +740,21 @@ function selectStation(code) {
 function closePanel() {
   document.getElementById('panel').classList.remove('open');
   activeCode = null; buildList(); buildMarkers();
+}
+
+function toggleSidebar() {
+  const sb = document.querySelector('.sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  const btn = document.getElementById('navToggle');
+  const isOpen = sb.classList.toggle('open');
+  bd.classList.toggle('show', isOpen);
+  btn.textContent = isOpen ? '✕' : '≡';
+}
+function closeSidebar() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('show');
+  const btn = document.getElementById('navToggle');
+  if (btn) btn.textContent = '≡';
 }
 
 function setParam(p) {

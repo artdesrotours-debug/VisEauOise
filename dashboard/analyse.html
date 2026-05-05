@@ -374,6 +374,42 @@ select:focus { outline: none; border-color: var(--blue); }
   .season-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* ══════════════ MOBILE PORTRAIT (≤ 640px) ══════════════ */
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body { font-size: 14px; }
+
+  nav { padding: 0 10px; gap: 6px; height: 50px; }
+  .nav-logo { font-size: 0.95rem; }
+  .nav-logo-dot { width: 26px; height: 26px; font-size: 0.78rem; }
+
+  /* Tabs : autorise scroll horizontal au lieu de déborder */
+  .tabs, [role="tablist"] {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap; white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar, [role="tablist"]::-webkit-scrollbar { display: none; }
+  .stab { padding: 8px 10px; font-size: 0.78rem; }
+
+  .container { padding: 12px 12px 40px; gap: 10px; }
+
+  /* Selectors : stack vertically on mobile */
+  .sel-bar { padding: 10px 12px; gap: 8px; }
+  .sel-group { width: 100%; }
+  select { width: 100%; min-width: 0; flex: 1; }
+
+  /* Stat cards : 1 colonne pour lisibilité */
+  .stats-row { grid-template-columns: 1fr; gap: 8px; }
+  .season-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Chart canvases : forcer fit dans le parent */
+  canvas { max-width: 100% !important; height: auto !important; }
+
+  /* Grids inline avec auto-fit (param cards) : forcer 1 colonne */
+  [style*="auto-fit"] { grid-template-columns: 1fr !important; }
+}
+
 .quality-card { position: relative; }
 .quality-card .stars { font-size: 1.1rem; letter-spacing: 2px; }
 .quality-card .percent { font-size: 1rem; font-weight: 600; margin-left: 6px; color: var(--text2); }
