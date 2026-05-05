@@ -616,6 +616,13 @@ select:focus { outline: none; border-color: var(--blue); }
         <option value="9999">Tout l'historique</option>
       </select>
     </div>
+    <div class="sel-group">
+      <span class="sel-label">Horizon prédictions</span>
+      <select id="predHorizon">
+        <option value="6">6 mois</option>
+        <option value="12" selected>12 mois</option>
+      </select>
+    </div>
   </div>
   <div id="confBanner"></div>
   <div class="card">
@@ -894,6 +901,7 @@ function buildAllSelectors(){
   document.getElementById('predStation')?.addEventListener('change',e=>setActiveStation(e.target.value));
   document.getElementById('predParam')?.addEventListener('change',refreshPredictions);
   document.getElementById('predHistWindow')?.addEventListener('change',refreshPredictions);
+  document.getElementById('predHorizon')?.addEventListener('change',refreshPredictions);
   document.getElementById('navStation')?.addEventListener('change',e=>setActiveStation(e.target.value));
   checkedStations=new Set(stations.slice(0,4).map(s=>s.code));
   buildStationCheckboxes(stations);buildParamCheckboxes();
@@ -1378,7 +1386,17 @@ function genTimeline(startYM, endYM){
 function drawPredictions(pp,param){
   if(!pp){return;}
   const hist=pp?.historique||[],u=SEUILS_U[param]||'';
-  const allModelPreds=pp.tous_modeles_preds||{};
+  let allModelPreds=pp.tous_modeles_preds||{};
+
+  // Horizon de prédiction configurable (6 ou 12 mois)
+  const HORIZON_MONTHS = parseInt(document.getElementById('predHorizon')?.value||'12', 10);
+  if(HORIZON_MONTHS < 12){
+    const truncated={};
+    Object.entries(allModelPreds).forEach(([m,vals])=>{
+      truncated[m]=(vals||[]).slice(0, HORIZON_MONTHS);
+    });
+    allModelPreds=truncated;
+  }
 
   // Fenêtre historique configurable
   const HIST_MONTHS = parseInt(document.getElementById('predHistWindow')?.value||'24', 10);
@@ -1450,7 +1468,7 @@ function drawPredictions(pp,param){
 
   const titleEl = document.getElementById('predCardTitle');
   const nModels=modelsToShow.length;
-  if(titleEl) titleEl.textContent = `Prédictions — ${nModels} modèle${nModels>1?'s':''} — comparaison`;
+  if(titleEl) titleEl.textContent = `Prédictions — ${nModels} modèle${nModels>1?'s':''} — ${HORIZON_MONTHS} mois`;
 
   if(cPred)cPred.destroy();
   cPred=new Chart(document.getElementById('chartPred').getContext('2d'),{
