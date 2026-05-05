@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "viseauoise"
+version = "1.0.0"
+description = "VisEauOise - Plateforme d'analyse et prediction de la qualite des eaux du Beauvaisis"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  {name = "VisEauOise Team"},
+]
+license = {text = "MIT"}
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering",
+]
+
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "requests>=2.32",
+  "pyyaml>=6.0",
+  "joblib>=1.4",
+  "scipy>=1.13",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+ml = [
+  "scikit-learn>=1.5",
+  "lightgbm>=4.5",
+  "xgboost>=2.1",
+  "prophet>=1.1",
+  "statsmodels>=0.14",
+]
+dev = [
+  "pytest>=8.3",
+]
+
+[project.scripts]
+viseauoise-stations = "viseauoise.acquisition.stations:main"
+viseauoise-analyses = "viseauoise.acquisition.analyses:main"
+viseauoise-meteo = "viseauoise.acquisition.meteo:main"
+viseauoise-master = "viseauoise.master.build:main"
+viseauoise-master-fix = "viseauoise.master.correct:main"
+viseauoise-master-sig = "viseauoise.master.sig_integration:main"
+viseauoise-compress = "viseauoise.compression:main"
+viseauoise-predict = "viseauoise.ml.pipeline:main"
+
+[tool.setuptools.packages.find]
+include = ["viseauoise*"]
+exclude = ["tests*", "scripts*", "data*", "docs*", "dashboard*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

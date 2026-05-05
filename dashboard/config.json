@@ -1,0 +1,3287 @@
+{
+  "meta": {
+    "version": "1.0",
+    "generated_at": "2026-04-20T20:04:55.475862+00:00",
+    "source": "config.yaml",
+    "ml_version": "6.0"
+  },
+  "classes": {
+    "ordre": [
+      "Excellente",
+      "Bonne",
+      "Moyenne",
+      "Mauvaise",
+      "Critique"
+    ],
+    "items": {
+      "Excellente": {
+        "score": 5,
+        "pct": 100,
+        "couleur": "#52B788",
+        "couleur_legacy": "#52B788",
+        "emoji": "🐟",
+        "texte": "Eau très propre. Idéale pour la vie aquatique, baignade et pêche. Aucune inquiétude."
+      },
+      "Bonne": {
+        "score": 4,
+        "pct": 80,
+        "couleur": "#4FC3F7",
+        "couleur_legacy": "#4FC3F7",
+        "emoji": "✅",
+        "texte": "Eau de bonne qualité. Quelques légères pressions mais l'écosystème reste en bon état."
+      },
+      "Moyenne": {
+        "score": 3,
+        "pct": 60,
+        "couleur": "#F4A261",
+        "couleur_legacy": "#F4A261",
+        "emoji": "⚠️",
+        "texte": "Qualité correcte mais des pressions existent. Des espèces sensibles peuvent être absentes."
+      },
+      "Mauvaise": {
+        "score": 2,
+        "pct": 40,
+        "couleur": "#E76F51",
+        "couleur_legacy": "#E76F51",
+        "emoji": "🔴",
+        "texte": "Eau dégradée. La faune aquatique est impactée. Des actions de dépollution seraient nécessaires."
+      },
+      "Critique": {
+        "score": 1,
+        "pct": 20,
+        "couleur": "#9B5DE5",
+        "couleur_legacy": "#9B5DE5",
+        "emoji": "☠️",
+        "texte": "Eau très polluée. Milieu écologique en danger. Intervention urgente requise."
+      }
+    }
+  },
+  "modeles": {
+    "ordre": [
+      "LightGBM",
+      "XGBoost",
+      "RandomForest",
+      "Prophet",
+      "SARIMA"
+    ],
+    "items": {
+      "LightGBM": {
+        "couleur": "#52B788",
+        "label": "LightGBM",
+        "type": "global"
+      },
+      "XGBoost": {
+        "couleur": "#E76F51",
+        "label": "XGBoost",
+        "type": "global"
+      },
+      "RandomForest": {
+        "couleur": "#F4A261",
+        "label": "Rnd Forest",
+        "type": "global"
+      },
+      "Prophet": {
+        "couleur": "#0E4D64",
+        "label": "Prophet",
+        "type": "local"
+      },
+      "SARIMA": {
+        "couleur": "#9B5DE5",
+        "label": "SARIMA",
+        "type": "local"
+      }
+    }
+  },
+  "indicateurs_cles_public": [
+    "Nitrates",
+    "Orthophosphates",
+    "Ammonium",
+    "Oxygene_dissous",
+    "pH",
+    "Conductivite",
+    "Temperature_eau",
+    "DBO5",
+    "MES",
+    "DCO"
+  ],
+  "parametres": {
+    "Nitrates": {
+      "code_sandre": "1340",
+      "label": "Nitrates",
+      "label_court": "Nitrates",
+      "abbr": "NO₃",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "🌿",
+      "couleur": "#30D158",
+      "tagline": "Indicateur de pollution agricole et urbaine",
+      "desc_courte": "Proviennent principalement des engrais agricoles. Trop de nitrates → algues excessives → moins d'oxygène pour les poissons.",
+      "description": "Les nitrates proviennent principalement des engrais agricoles et des rejets d'eaux usées. Ils s'accumulent dans les cours d'eau par lessivage des sols, surtout en hiver. Un excès favorise la prolifération d'algues (eutrophisation) qui asphyxie la vie aquatique.",
+      "seuils": {
+        "vals": [
+          10,
+          25,
+          50,
+          100
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 10,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 25,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 50,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 100,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 10 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "10–25 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "25–50 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "50–100 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 100 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🎣",
+          "text": "Excellente pour la pêche. Eau propice aux espèces sensibles (truites, saumons). Potable après traitement léger.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🚣",
+          "text": "Bonne pour la pêche et les loisirs nautiques. Faune aquatique diversifiée. Eau potable après traitement standard.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Risque d'algues en été. Certaines espèces sensibles disparaissent. Traitement renforcé pour l'eau potable.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Prolifération d'algues probable. Irrigation agricole à limiter. Eau non recommandée sans traitement avancé.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Eutrophisation sévère. Mortalité piscicole possible. Dangereux pour les nourrissons. Intervention urgente.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Orthophosphates": {
+      "code_sandre": "1350",
+      "label": "Orthophosphates",
+      "label_court": "Phosphates",
+      "abbr": "PO₄",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "🔵",
+      "couleur": "#0A84FF",
+      "tagline": "Indicateur clé de l'eutrophisation",
+      "desc_courte": "Issus des engrais et lessives. En excès, ils provoquent la prolifération d'algues (eutrophisation).",
+      "description": "Les orthophosphates sont des formes solubles du phosphore, directement assimilables par les algues. Ils proviennent des détergents, engrais et eaux usées. Même en faible quantité, ils peuvent déclencher des proliférations algales massives.",
+      "seuils": {
+        "vals": [
+          0.05,
+          0.1,
+          0.5,
+          1
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.05,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.1,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,05 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,05–0,1 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,1–0,5 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,5–1 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Écosystème aquatique équilibré. Idéal pour la pêche sportive.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🚣",
+          "text": "Croissance algale maîtrisée. Bon habitat pour poissons et invertébrés.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Risque d'eutrophisation en période chaude. Biodiversité commençant à se réduire.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🌿",
+          "text": "Proliférations algales fréquentes. Baignade déconseillée.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Eutrophisation sévère. Blooms de cyanobactéries toxiques possibles.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Ammonium": {
+      "code_sandre": "1335",
+      "label": "Ammonium",
+      "label_court": "Ammonium",
+      "abbr": "NH₄",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "⚗️",
+      "couleur": "#FF9F0A",
+      "tagline": "Signe direct de pollution organique récente",
+      "desc_courte": "Signal de pollution récente (eaux usées, élevages). Toxique pour les poissons à forte dose.",
+      "description": "L'ammonium résulte de la décomposition de matières organiques azotées (déjections animales, eaux usées). Sa présence signale une pollution récente et active. Il est toxique pour les poissons, surtout par temps chaud.",
+      "seuils": {
+        "vals": [
+          0.1,
+          0.5,
+          1,
+          2
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.1,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.5,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 1,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 2,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,1 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,1–0,5 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,5–1 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "1–2 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 2 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🎣",
+          "text": "Eau très pure, sans pollution organique détectable.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Faible impact sur la vie aquatique. Bonne pour la pêche.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Stress possible pour les espèces sensibles. Source à identifier.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🐟",
+          "text": "Toxicité pour les poissons. Baignade déconseillée.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Mortalité piscicole probable. Signalement aux autorités recommandé.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Oxygene_dissous": {
+      "code_sandre": "1311",
+      "label": "Oxygene_dissous",
+      "label_court": "Oxygène",
+      "abbr": "O₂",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "💨",
+      "couleur": "#32ADE6",
+      "tagline": "Paramètre vital pour la faune aquatique",
+      "desc_courte": "Les poissons respirent l'oxygène dissous dans l'eau. Un niveau bas signale une eau dégradée.",
+      "description": "L'oxygène dissous est indispensable à la respiration de tous les organismes aquatiques. Des niveaux bas indiquent une forte consommation biologique ou une eutrophisation avancée.",
+      "seuils": {
+        "vals": [
+          9,
+          7,
+          5,
+          3
+        ],
+        "inv": true,
+        "steps": [
+          {
+            "max": 3,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          },
+          {
+            "max": 5,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 7,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 9,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 9999,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "> 9 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "7–9 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "5–7 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "3–5 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "< 3 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Conditions idéales. Truites et saumons prospèrent. Eau vive et saine.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Très bonnes conditions pour la pêche. Grande diversité d'espèces.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Espèces sensibles en difficulté. Baignade possible mais à surveiller.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Stress majeur. Seules les espèces tolérantes survivent.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Zone quasi-anoxique. Mortalité massive possible. Urgence absolue.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "pH": {
+      "code_sandre": "1302",
+      "label": "pH",
+      "label_court": "pH",
+      "abbr": "pH",
+      "unite": "",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "⚗️",
+      "couleur": "#5AC8FA",
+      "tagline": "Équilibre acido-basique de l'eau",
+      "desc_courte": "Mesure l'acidité de l'eau. Un pH neutre (7-8) est idéal. Trop acide ou trop basique nuit à la vie aquatique.",
+      "description": "Le pH mesure l'acidité ou l'alcalinité sur une échelle de 0 à 14. Des valeurs extrêmes peuvent provenir de pluies acides, rejets industriels ou forte photosynthèse algale.",
+      "seuils": {
+        "vals": null,
+        "inv": "ph",
+        "steps": [
+          {
+            "max": 5.5,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          },
+          {
+            "max": 6.0,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 6.5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 8.0,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 8.5,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 9.0,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 9.5,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "7,0–8,0",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "6,5–7,0 ou 8,0–8,5",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "6,0–6,5 ou 8,5–9,0",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "5,5–6,0 ou 9,0–9,5",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "< 5,5 ou > 9,5",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐠",
+          "text": "Zone de confort optimal. Toutes les espèces peuvent se reproduire.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Bonnes conditions générales. Légère contrainte pour espèces sensibles.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Stress modéré sur la faune. Reproduction perturbée.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Conditions hostiles pour la majorité des espèces.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Conditions létales. Pollution chimique grave probable.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Temperature_eau": {
+      "code_sandre": "1301",
+      "label": "Temperature_eau",
+      "label_court": "Température",
+      "abbr": "T°",
+      "unite": "°C",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "🌡️",
+      "couleur": "#FF6B35",
+      "tagline": "Régulateur de toute l'activité biologique",
+      "desc_courte": "L'eau chaude contient moins d'oxygène. Des températures élevées stressent les poissons et favorisent les algues.",
+      "description": "La température conditionne la solubilité de l'oxygène et les cycles de vie des espèces. Les réchauffements climatiques favorisent les espèces invasives.",
+      "seuils": {
+        "vals": [
+          10,
+          16,
+          20,
+          25
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 10,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 16,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 20,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 25,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 10°C",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "10–16°C",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "16–20°C",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "20–25°C",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 25°C",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Idéale pour les salmonidés. Eau bien oxygénée.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Bonnes conditions. Grande diversité d'espèces.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🏊",
+          "text": "Baignade possible. Disparition des espèces froides.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "⚠️",
+          "text": "Stress thermique. Oxygène dissous en baisse.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚫",
+          "text": "Conditions létales pour les salmonidés. Bloom algal probable.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "DBO5": {
+      "code_sandre": "1313",
+      "label": "DBO5",
+      "label_court": "DBO5",
+      "abbr": "DBO5",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "🧪",
+      "couleur": "#AF52DE",
+      "tagline": "Demande biochimique en oxygène sur 5 jours",
+      "desc_courte": "Mesure la pollution organique (déchets, effluents). Plus c'est élevé, plus les microbes consomment l'oxygène.",
+      "description": "La DBO5 mesure la quantité d'oxygène consommée par les micro-organismes pour dégrader la matière organique biodégradable en 5 jours. C'est l'indicateur principal de la charge organique polluante d'un cours d'eau.",
+      "seuils": {
+        "vals": [
+          2,
+          3,
+          6,
+          10
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 2,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 3,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 6,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 10,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 2 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "2–3 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "3–6 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "6–10 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 10 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Eau très peu chargée en matière organique. Écosystème sain.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Charge organique faible. Bonne autoépuration du cours d'eau.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Pollution organique modérée. Risque de déficit en oxygène la nuit.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Forte pollution organique. Zones d'anoxie possibles.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Pollution organique massive. Milieu asphyxié, mortalité piscicole.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "DCO": {
+      "code_sandre": "1314",
+      "label": "DCO",
+      "label_court": "DCO",
+      "abbr": "DCO",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "🔬",
+      "couleur": "#FF375F",
+      "tagline": "Demande chimique en oxygène — pollution totale",
+      "desc_courte": "Mesure totale des matières organiques. Reflète la charge polluante globale d'une rivière.",
+      "description": "La DCO mesure l'ensemble des matières oxydables, biodégradables ou non. Un rapport DCO/DBO5 élevé indique une pollution difficilement dégradable (industrielle, chimique). C'est un complément essentiel de la DBO5.",
+      "seuils": {
+        "vals": [
+          20,
+          30,
+          60,
+          100
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 20,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 30,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 60,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 100,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 20 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "20–30 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "30–60 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "60–100 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 100 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐠",
+          "text": "Très faible charge polluante. Eau de grande qualité chimique.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Charge modeste. Autoépuration efficace.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Présence de polluants organiques non biodégradables. Surveillance requise.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Pollution chimique significative. Rejets industriels probables.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Contamination chimique grave. Traitement avancé indispensable.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Conductivite": {
+      "code_sandre": "1303",
+      "label": "Conductivite",
+      "label_court": "Conductivité",
+      "abbr": "Cond.",
+      "unite": "µS/cm",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "⚡",
+      "couleur": "#FFD60A",
+      "tagline": "Indicateur de la minéralisation de l'eau",
+      "desc_courte": "Reflet de la minéralisation de l'eau. Une valeur très élevée peut signaler une pollution saline ou agricole.",
+      "description": "La conductivité mesure la capacité de l'eau à conduire le courant électrique, proportionnelle aux sels minéraux dissous. Une valeur élevée peut signaler des rejets industriels, du ruissellement routier ou une géologie riche en sels.",
+      "seuils": {
+        "vals": [
+          200,
+          400,
+          700,
+          1000
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 200,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 400,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 700,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1000,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 200 µS/cm",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "200–400 µS/cm",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "400–700 µS/cm",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "700–1000 µS/cm",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1000 µS/cm",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Eau faiblement minéralisée, typique des zones granitiques ou forestières.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Minéralisation normale pour la plupart des cours d'eau. Bonne pour la vie aquatique.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Minéralisation élevée. Influence possible de rejets ou de la géologie locale.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Eau très minéralisée. Stress osmotique pour certaines espèces.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Salinisation excessive. Environnement hostile pour la faune d'eau douce.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "MES": {
+      "code_sandre": "1305",
+      "label": "MES",
+      "label_court": "Turbidité",
+      "abbr": "MES",
+      "unite": "mg/L",
+      "categorie": "physico_chimique",
+      "indicateur_cle": true,
+      "icon": "🌫️",
+      "couleur": "#8E8E93",
+      "tagline": "Matières en suspension — turbidité particulaire",
+      "desc_courte": "Particules en suspension qui troublent l'eau. Souvent liées à l'érosion des sols après les pluies.",
+      "description": "Les MES regroupent les particules solides transportées par l'eau (argiles, limons, débris organiques). Elles réduisent la pénétration de la lumière, colmatent les frayères et transportent des polluants adsorbés.",
+      "seuils": {
+        "vals": [
+          15,
+          25,
+          50,
+          100
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 15,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 25,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 50,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 100,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 15 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "15–25 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "25–50 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "50–100 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 100 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Eau claire. Bonne pénétration lumineuse, frayères en bon état.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Légère turbidité. Conditions acceptables pour la reproduction des poissons.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Colmatage partiel des fonds. Photosynthèse réduite.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Frayères colmatées. Transport de polluants. Érosion des berges probable.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Eau opaque. Écosystème benthique détruit. Crue ou érosion majeure.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Turbidite": {
+      "code_sandre": "6027",
+      "label": "Turbidite",
+      "label_court": "Turbidité",
+      "abbr": "Turb.",
+      "unite": "NTU",
+      "categorie": "physico_chimique",
+      "indicateur_cle": false,
+      "icon": "🌊",
+      "couleur": "#636366",
+      "tagline": "Mesure optique de la clarté de l'eau",
+      "desc_courte": "Mesure optique de la clarté de l'eau, sensible aux crues et à l'érosion.",
+      "description": "La turbidité mesure la diffusion de la lumière par les particules en suspension. Contrairement aux MES (mesure pondérale), c'est une mesure optique instantanée. Elle est très sensible aux crues et à l'érosion des sols agricoles.",
+      "seuils": {
+        "vals": [
+          5,
+          25,
+          100,
+          500
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 5,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 25,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 100,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 500,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 5 NTU",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "5–25 NTU",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "25–100 NTU",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "100–500 NTU",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 500 NTU",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💎",
+          "text": "Eau cristalline. Excellent pour la photosynthèse aquatique et la potabilité.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Légère turbidité. Peu d'impact sur la vie aquatique.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Visibilité réduite. Branchies des poissons sollicitées.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Forte charge particulaire. Traitement d'eau potable complexifié.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Eau opaque (crue, érosion massive). Colmatage total des substrats.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Phosphore_total": {
+      "code_sandre": "1319",
+      "label": "Phosphore_total",
+      "label_court": "Phosphore total",
+      "abbr": "Ptot",
+      "unite": "mg/L",
+      "categorie": "nutriment",
+      "indicateur_cle": false,
+      "icon": "🟠",
+      "couleur": "#FF6B00",
+      "tagline": "Somme de toutes les formes de phosphore",
+      "desc_courte": "Somme de toutes les formes de phosphore — facteur limitant de l'eutrophisation.",
+      "description": "Le phosphore total inclut les orthophosphates, le phosphore organique et le phosphore particulaire. C'est le facteur limitant de l'eutrophisation dans la plupart des cours d'eau européens. Même de très faibles concentrations peuvent suffire à déclencher des blooms algaux.",
+      "seuils": {
+        "vals": [
+          0.05,
+          0.1,
+          0.5,
+          1
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.05,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.1,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,05 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,05–0,1 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,1–0,5 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,5–1 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Aucun risque d'eutrophisation. Écosystème en équilibre.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Faible enrichissement. Croissance algale contrôlée.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Risque d'eutrophisation estivale. Sources à identifier (STEP, agriculture).",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🌿",
+          "text": "Eutrophisation probable. Blooms d'algues récurrents.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Hyper-eutrophisation. Cyanobactéries toxiques, anoxie du fond.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Azote_Kjeldahl": {
+      "code_sandre": "1339",
+      "label": "Azote_Kjeldahl",
+      "label_court": "Azote Kjeldahl",
+      "abbr": "NTK",
+      "unite": "mg/L",
+      "categorie": "nutriment",
+      "indicateur_cle": false,
+      "icon": "🧬",
+      "couleur": "#5856D6",
+      "tagline": "Azote organique + ammoniacal",
+      "desc_courte": "Azote organique + ammoniacal. Marqueur de pollution organique mal traitée.",
+      "description": "L'azote Kjeldahl (NTK) mesure la somme de l'azote organique et de l'azote ammoniacal. Il reflète la charge en matières organiques azotées issues des rejets domestiques, agricoles ou industriels. Un NTK élevé signale une pollution organique mal traitée.",
+      "seuils": {
+        "vals": [
+          1,
+          2,
+          5,
+          10
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 1,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 2,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 10,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 1 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "1–2 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "2–5 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "5–10 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 10 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Très faible charge organique azotée. Milieu naturel préservé.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Charge modérée. Autoépuration suffisante.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Pollution organique sensible. STEP à vérifier en amont.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Forte charge organique. Nitrification intense consommant l'oxygène.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Pollution organique massive. Milieu en voie d'asphyxie.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Saturation_O2": {
+      "code_sandre": "1312",
+      "label": "Saturation_O2",
+      "label_court": "Saturation O₂",
+      "abbr": "Sat O₂",
+      "unite": "%",
+      "categorie": "nutriment",
+      "indicateur_cle": false,
+      "icon": "🫧",
+      "couleur": "#34C759",
+      "tagline": "Taux de saturation en oxygène dissous",
+      "desc_courte": "Taux de saturation en oxygène dissous, exprimé en % de la valeur max à la température.",
+      "description": "La saturation en O₂ exprime le rapport entre l'oxygène effectivement dissous et la quantité maximale possible à cette température. Contrairement à l'O₂ dissous (en mg/L), elle permet de comparer des mesures prises à différentes températures.",
+      "seuils": {
+        "vals": [
+          90,
+          70,
+          50,
+          30
+        ],
+        "inv": true,
+        "steps": [
+          {
+            "max": 30,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          },
+          {
+            "max": 50,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 70,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 90,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 9999,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "> 90 %",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "70–90 %",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "50–70 %",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "30–50 %",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "< 30 %",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Eau parfaitement oxygénée. Toutes les espèces prospèrent.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🎣",
+          "text": "Bonnes conditions. Légère sous-saturation possible la nuit.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Déficit notable. Espèces sensibles en stress.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Hypoxie. Seules les espèces très tolérantes survivent.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Anoxie quasi-totale. Mortalité massive, dégagement d'H₂S.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Carbone_organique": {
+      "code_sandre": "1841",
+      "label": "Carbone_organique",
+      "label_court": "Carbone organique",
+      "abbr": "COT",
+      "unite": "mg/L",
+      "categorie": "nutriment",
+      "indicateur_cle": false,
+      "icon": "🪨",
+      "couleur": "#A2845E",
+      "tagline": "Charge en matières organiques dissoutes et particulaires",
+      "desc_courte": "Charge en matières organiques totales — demande d'oxygène accrue, traitement complexifié.",
+      "description": "Le carbone organique total (COT) quantifie l'ensemble de la matière organique. Il provient de sources naturelles (humus, feuilles) et anthropiques (rejets domestiques, industriels). Un COT élevé augmente la demande en oxygène et complique le traitement d'eau potable.",
+      "seuils": {
+        "vals": [
+          5,
+          7,
+          10,
+          15
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 5,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 7,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 10,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 15,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 5 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "5–7 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "7–10 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "10–15 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 15 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Eau faiblement chargée. Traitement d'eau potable simplifié.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Charge organique normale. Bonne autoépuration.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Risque de formation de sous-produits chlorés lors du traitement.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Forte charge. Consommation d'oxygène importante la nuit.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Pollution organique sévère. Eau brune, non potabilisable en l'état.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Chlorures": {
+      "code_sandre": "1295",
+      "label": "Chlorures",
+      "label_court": "Chlorures",
+      "abbr": "Cl⁻",
+      "unite": "mg/L",
+      "categorie": "nutriment",
+      "indicateur_cle": false,
+      "icon": "🧂",
+      "couleur": "#48484A",
+      "tagline": "Ions chlorure — salinité de l'eau douce",
+      "desc_courte": "Salinité de l'eau douce — sel de déneigement, rejets industriels, urbanisation.",
+      "description": "Les chlorures proviennent du sel de déneigement, des rejets industriels, des eaux usées et de la géologie locale. Une augmentation progressive signale souvent l'impact croissant de l'urbanisation et du salage hivernal sur les cours d'eau.",
+      "seuils": {
+        "vals": [
+          100,
+          200,
+          400,
+          1000
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 100,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 200,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 400,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1000,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 100 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "100–200 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "200–400 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "400–1000 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1000 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Salinité naturelle. Aucun impact sur la faune d'eau douce.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Légère minéralisation. Compatible avec la vie aquatique.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Salinisation notable. Certaines espèces d'eau douce en stress.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Eau saumâtre. Perte de biodiversité. Corrosion des infrastructures.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Salinité incompatible avec la vie d'eau douce. Contamination grave.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Sulfates": {
+      "code_sandre": "1338",
+      "label": "Sulfates",
+      "label_court": "Sulfates",
+      "abbr": "SO₄",
+      "unite": "mg/L",
+      "categorie": "nutriment",
+      "indicateur_cle": false,
+      "icon": "💎",
+      "couleur": "#FF9500",
+      "tagline": "Ions sulfate — marqueur géologique et industriel",
+      "desc_courte": "Marqueur géologique et industriel — goût amer, corrosion, production d'H₂S en anoxie.",
+      "description": "Les sulfates proviennent de la dissolution de gypse et d'anhydrite, des pluies acides et des rejets industriels. À forte concentration, ils donnent un goût amer à l'eau et ont un effet laxatif. Ils peuvent aussi favoriser la production d'H₂S en milieu anoxique.",
+      "seuils": {
+        "vals": [
+          100,
+          200,
+          400,
+          1000
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 100,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 200,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 400,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1000,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 100 mg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "100–200 mg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "200–400 mg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "400–1000 mg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1000 mg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Concentration naturelle. Eau agréable au goût.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Minéralisation normale. Pas d'impact notable.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Goût légèrement amer possible. Corrosion des bétons accélérée.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Effet laxatif possible. Risque de production d'H₂S en fond.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Eau non potable. Dégradation des infrastructures. Contamination industrielle.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Plomb": {
+      "code_sandre": "1382",
+      "label": "Plomb",
+      "label_court": "Plomb",
+      "abbr": "Pb",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "⬛",
+      "couleur": "#636366",
+      "tagline": "Métal lourd toxique — héritage historique",
+      "desc_courte": "Métal neurotoxique bioaccumulable — canalisations anciennes, chasse, industrie.",
+      "description": "Le plomb provient des anciennes canalisations, de la chasse (plombs de pêche), de l'industrie et des sols contaminés. Il est neurotoxique et s'accumule dans les organismes (bioaccumulation). Les normes DCE sont très strictes.",
+      "seuils": {
+        "vals": [
+          5,
+          7.2,
+          14,
+          72
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 5,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 7.2,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 14,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 72,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 5 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "5–7,2 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "7,2–14 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "14–72 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 72 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Concentration inférieure à la NQE. Pas de risque pour la chaîne alimentaire.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Proche de la norme. Surveillance renforcée recommandée.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Dépassement de la NQE. Bioaccumulation en cours dans les sédiments.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination avérée. Pêche à déconseiller. Recherche de source.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution au plomb grave. Interdiction de consommation de poisson.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Cadmium": {
+      "code_sandre": "1389",
+      "label": "Cadmium",
+      "label_court": "Cadmium",
+      "abbr": "Cd",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "🔴",
+      "couleur": "#FF2D55",
+      "tagline": "Métal lourd très toxique — priorité DCE",
+      "desc_courte": "Cancérigène, très bioaccumulable — engrais phosphatés, galvanisation, piles.",
+      "description": "Le cadmium est l'un des métaux les plus toxiques surveillés par la DCE. Il provient des engrais phosphatés, de la galvanisation, des piles et de l'industrie. Il est cancérigène, très bioaccumulable et ses seuils sont extrêmement bas.",
+      "seuils": {
+        "vals": [
+          0.08,
+          0.15,
+          0.25,
+          1.5
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.08,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.15,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.25,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1.5,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,08 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,08–0,15 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,15–0,25 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,25–1,5 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1,5 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Traces infimes. Aucun risque écotoxicologique détectable.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Proche de la NQE. Vigilance sur les sources (engrais, industrie).",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Dépassement de la NQE. Risque de bioaccumulation dans la chaîne trophique.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination significative. Effets toxiques sur les invertébrés.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution au cadmium grave. Risque sanitaire. Action réglementaire urgente.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Cuivre": {
+      "code_sandre": "1392",
+      "label": "Cuivre",
+      "label_court": "Cuivre",
+      "abbr": "Cu",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "🟤",
+      "couleur": "#AC8E68",
+      "tagline": "Oligo-élément essentiel mais toxique en excès",
+      "desc_courte": "Essentiel mais toxique en excès — viticulture, canalisations, antifouling.",
+      "description": "Le cuivre est un micronutriment essentiel mais devient toxique à forte dose. Il provient des traitements viticoles (bouillie bordelaise), des canalisations, de l'antifouling et de l'industrie. Il est particulièrement toxique pour les invertébrés et les algues.",
+      "seuils": {
+        "vals": [
+          1,
+          5,
+          14,
+          50
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 1,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 5,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 14,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 50,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 1 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "1–5 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "5–14 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "14–50 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 50 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "Niveau de fond naturel. Pas d'impact toxique.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Concentration acceptable. Légère pression sur les organismes sensibles.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Toxicité pour certains invertébrés. Source à rechercher.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Mortalité des organismes sensibles. Contamination des sédiments.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Pollution au cuivre sévère. Désert biologique localisé possible.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Zinc": {
+      "code_sandre": "1393",
+      "label": "Zinc",
+      "label_court": "Zinc",
+      "abbr": "Zn",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "⚪",
+      "couleur": "#8E8E93",
+      "tagline": "Métal ubiquiste — toitures, industrie, agriculture",
+      "desc_courte": "Omniprésent (toitures, pneus, engrais). Toxique à forte concentration.",
+      "description": "Le zinc est omniprésent : toitures galvanisées, pneus, engrais, industrie. Moins toxique que le plomb ou le cadmium, il devient néanmoins nocif à forte concentration, notamment pour les invertébrés et les jeunes stades de poissons.",
+      "seuils": {
+        "vals": [
+          8,
+          30,
+          120,
+          500
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 8,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 30,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 120,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 500,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 8 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "8–30 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "30–120 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "120–500 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 500 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Fond géochimique naturel. Aucun impact.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Pression anthropique légère. Pas de toxicité mesurable.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Stress subléthal possible pour les invertébrés.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Toxicité chronique. Reproduction des poissons affectée.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Contamination sévère. Source industrielle ou minière probable.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Chrome": {
+      "code_sandre": "1386",
+      "label": "Chrome",
+      "label_court": "Chrome",
+      "abbr": "Cr",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "🔵",
+      "couleur": "#007AFF",
+      "tagline": "Métal industriel — toxicité variable selon la forme",
+      "desc_courte": "Cr(III) peu toxique, Cr(VI) cancérigène — chromage, tanneries, pigments.",
+      "description": "Le chrome existe sous deux formes : Cr(III) peu toxique et Cr(VI) très toxique et cancérigène. Il provient de l'industrie (chromage, tanneries, pigments). La mesure en eau de surface concerne le chrome total.",
+      "seuils": {
+        "vals": [
+          3.4,
+          5,
+          10,
+          50
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 3.4,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 5,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 10,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 50,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 3,4 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "3,4–5 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "5–10 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "10–50 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 50 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Niveau naturel. Pas de risque écotoxique.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Proche de la NQE. Vérifier l'absence de Cr(VI).",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Contamination probable. Spéciation Cr(III)/Cr(VI) recommandée.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Pollution industrielle. Toxicité pour la faune benthique.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Contamination grave. Risque cancérigène si Cr(VI) dominant.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Nickel": {
+      "code_sandre": "1391",
+      "label": "Nickel",
+      "label_court": "Nickel",
+      "abbr": "Ni",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "🪙",
+      "couleur": "#86868B",
+      "tagline": "Métal industriel et naturel",
+      "desc_courte": "Géologie naturelle, métallurgie, batteries, combustion de fioul.",
+      "description": "Le nickel provient de la géologie naturelle (roches ultrabasiques), de l'industrie métallurgique, des batteries et de la combustion de fioul. Il est modérément toxique mais ses effets chroniques sur les organismes aquatiques sont bien documentés.",
+      "seuils": {
+        "vals": [
+          4,
+          8.6,
+          20,
+          34
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 4,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 8.6,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 20,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 34,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 4 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "4–8,6 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "8,6–20 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "20–34 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 34 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Concentration naturelle. Écosystème non affecté.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "🐠",
+          "text": "Proche de la NQE. Surveillance de routine suffisante.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "⚠️",
+          "text": "Dépassement de la NQE. Effets chroniques possibles sur les invertébrés.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "🚫",
+          "text": "Contamination avérée. Recherche de source industrielle.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "☠️",
+          "text": "Pollution grave. Toxicité aiguë possible pour les organismes sensibles.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Mercure": {
+      "code_sandre": "1384",
+      "label": "Mercure",
+      "label_court": "Mercure",
+      "abbr": "Hg",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "☿️",
+      "couleur": "#C7C7CC",
+      "tagline": "Le plus toxique des métaux lourds",
+      "desc_courte": "Bioamplifié en méthylmercure dans la chaîne alimentaire — charbon, industrie, orpaillage.",
+      "description": "Le mercure est le métal le plus dangereux pour les écosystèmes aquatiques. Il se bioamplifie sous forme de méthylmercure dans la chaîne alimentaire. Sources : combustion de charbon, industrie chimique, orpaillage. Les seuils DCE sont extrêmement stricts.",
+      "seuils": {
+        "vals": [
+          0.05,
+          0.07,
+          0.5,
+          1
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.05,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.07,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 1,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,05 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,05–0,07 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,07–0,5 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,5–1 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 1 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "🐟",
+          "text": "En dessous du seuil de détection. Aucun risque.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Trace détectable. Surveillance du biote recommandée.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Bioamplification en cours. Poissons prédateurs à risque.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination grave. Consommation de poisson à interdire.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution au mercure majeure. Crise sanitaire et écologique.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Arsenic": {
+      "code_sandre": "1395",
+      "label": "Arsenic",
+      "label_court": "Arsenic",
+      "abbr": "As",
+      "unite": "µg/L",
+      "categorie": "metal_lourd",
+      "indicateur_cle": false,
+      "icon": "☣️",
+      "couleur": "#FF453A",
+      "tagline": "Métalloïde naturel et toxique",
+      "desc_courte": "Naturel (géologie), pesticides anciens, industrie. Cancérigène avéré.",
+      "description": "L'arsenic est naturellement présent dans certaines formations géologiques (contexte du Beauvaisis). Il peut aussi provenir de pesticides anciens et d'activités industrielles. Cancérigène avéré, il est très surveillé pour l'eau potable.",
+      "seuils": {
+        "vals": [
+          4.2,
+          10,
+          50,
+          100
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 4.2,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 10,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 50,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 100,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 4,2 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "4,2–10 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "10–50 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "50–100 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 100 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Fond géochimique faible. Aucun risque sanitaire.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Origine probablement naturelle. Vérifier la géologie locale.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Dépassement de la norme eau potable (10 µg/L). Traitement nécessaire.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination significative. Risque cancérigène par ingestion chronique.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution à l'arsenic grave. Source minière ou industrielle.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Atrazine": {
+      "code_sandre": "1506",
+      "label": "Atrazine",
+      "label_court": "Atrazine",
+      "abbr": "Atr",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🌾",
+      "couleur": "#8DB600",
+      "tagline": "Herbicide interdit depuis 2003 mais toujours présent",
+      "desc_courte": "Herbicide du maïs interdit depuis 2003, persistant des décennies dans les nappes.",
+      "description": "L'atrazine, herbicide du maïs, est interdite en France depuis 2003. Sa molécule persiste des décennies dans les nappes et les sols. Sa détection aujourd'hui témoigne de la rémanence des pollutions agricoles historiques.",
+      "seuils": {
+        "vals": [
+          0.03,
+          0.1,
+          0.6,
+          2
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.03,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.1,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.6,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 2,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,03 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,03–0,1 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,1–0,6 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,6–2 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 2 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Non détecté ou traces. Bonne qualité pour l'eau potable.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Résidus historiques détectables. Norme eau potable respectée (0,1 µg/L).",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Dépassement de la norme eau potable. Traitement au charbon actif nécessaire.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination persistante des nappes. Perturbateur endocrinien suspecté.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution majeure résiduelle. Captage d'eau potable à abandonner.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Glyphosate": {
+      "code_sandre": "1107",
+      "label": "Glyphosate",
+      "label_court": "Glyphosate",
+      "abbr": "Glyph",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🧴",
+      "couleur": "#55BF3B",
+      "tagline": "Herbicide le plus utilisé au monde",
+      "desc_courte": "Roundup — cancérogène probable (CIRC), fréquent après les pluies.",
+      "description": "Le glyphosate (Roundup) est l'herbicide le plus vendu en France et dans le monde. Classé « cancérogène probable » par le CIRC, il est très soluble et se retrouve fréquemment dans les eaux de surface après les pluies. Son métabolite AMPA est encore plus persistant.",
+      "seuils": {
+        "vals": [
+          0.05,
+          0.1,
+          0.5,
+          2
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.05,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.1,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 2,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,05 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,05–0,1 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,1–0,5 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,5–2 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 2 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Non détecté. Eau de bonne qualité pesticide.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Traces saisonnières après traitement. Norme eau potable respectée.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Dépassement de la norme. Usage agricole intensif en amont.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination importante. Toxicité chronique pour les organismes aquatiques.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution massive post-traitement. Alerte sanitaire.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "AMPA": {
+      "code_sandre": "1108",
+      "label": "AMPA",
+      "label_court": "AMPA",
+      "abbr": "AMPA",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🔗",
+      "couleur": "#2ECC71",
+      "tagline": "Métabolite du glyphosate — plus persistant que la molécule mère",
+      "desc_courte": "Métabolite du glyphosate — plus fréquemment détecté que la molécule mère.",
+      "description": "L'AMPA (acide aminométhylphosphonique) est le principal produit de dégradation du glyphosate. Plus persistant et plus fréquemment détecté que le glyphosate lui-même, il est un marqueur fiable de l'utilisation passée et présente de cet herbicide.",
+      "seuils": {
+        "vals": [
+          0.1,
+          0.5,
+          1,
+          5
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.1,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.5,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 1,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 5,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,1 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,1–0,5 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,5–1 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "1–5 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 5 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Faible pression phytosanitaire. Eau de qualité.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Présence régulière mais maîtrisée. Usage du glyphosate en amont.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Contamination chronique. Impact sur le périphyton et les invertébrés.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Forte pression agricole. Traitement d'eau potable complexifié.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution massive et persistante. Interdiction de captage probable.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Diuron": {
+      "code_sandre": "1263",
+      "label": "Diuron",
+      "label_court": "Diuron",
+      "abbr": "Diur",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🚜",
+      "couleur": "#F39C12",
+      "tagline": "Herbicide interdit — pollution rémanente",
+      "desc_courte": "Interdit depuis 2008, persistant dans les sols et les nappes.",
+      "description": "Le diuron, herbicide de la famille des urées substituées, est interdit en France depuis 2008. Utilisé massivement sur les surfaces imperméabilisées (trottoirs, voies ferrées), il persiste dans les sols et les nappes. C'est un perturbateur endocrinien suspecté.",
+      "seuils": {
+        "vals": [
+          0.05,
+          0.2,
+          1.8,
+          5
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.05,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.2,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 1.8,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 5,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,05 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,05–0,2 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,2–1,8 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "1,8–5 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 5 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Non détecté ou traces infimes. Bonne qualité.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Résidus historiques. Norme eau potable respectée.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Contamination persistante malgré l'interdiction. NQE dépassée.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Pollution importante. Toxicité pour le phytoplancton.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Source active à identifier (stock illégal ?). Alerte environnementale.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Metolachlore": {
+      "code_sandre": "1141",
+      "label": "Metolachlore",
+      "label_court": "Métolachlore",
+      "abbr": "Métol",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🌱",
+      "couleur": "#27AE60",
+      "tagline": "Herbicide majeur des grandes cultures",
+      "desc_courte": "Usage intensif (maïs, tournesol, betterave). Détecté après les traitements de printemps.",
+      "description": "Le métolachlore-S est l'herbicide le plus utilisé en grandes cultures (maïs, tournesol, betterave) dans l'Oise. Très soluble, il est fréquemment détecté dans les eaux de surface et les nappes après les traitements de printemps.",
+      "seuils": {
+        "vals": [
+          0.02,
+          0.1,
+          0.5,
+          2
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.02,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.1,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 0.5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 2,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,02 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,02–0,1 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,1–0,5 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "0,5–2 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 2 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Non détecté. Pas de pression phytosanitaire notable.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Traces saisonnières (printemps). Usage courant en amont.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Pics post-traitement. Norme eau potable dépassée.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Usage intensif. Toxicité chronique pour les organismes aquatiques.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution agrochimique massive. Fermeture de captage probable.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Isoproturon": {
+      "code_sandre": "1214",
+      "label": "Isoproturon",
+      "label_court": "Isoproturon",
+      "abbr": "Isopr",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🌿",
+      "couleur": "#1ABC9C",
+      "tagline": "Herbicide céréalier — usage en déclin",
+      "desc_courte": "Herbicide des céréales d'hiver, restreint depuis 2016.",
+      "description": "L'isoproturon est un herbicide utilisé sur les céréales d'hiver (blé, orge). Son usage est restreint depuis 2016. Il est encore détecté dans les eaux du Beauvaisis en raison de la dominante céréalière de la zone.",
+      "seuils": {
+        "vals": [
+          0.06,
+          0.3,
+          1,
+          5
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.06,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.3,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 1,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 5,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,06 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,06–0,3 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,3–1 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "1–5 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 5 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Non détecté. Déclin des usages confirmé.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Traces hivernales après traitements céréaliers.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Contamination notable. Norme eau potable dépassée.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Usage encore intense malgré les restrictions.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution chronique. Impact majeur sur les algues et invertébrés.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    },
+    "Chlortoluron": {
+      "code_sandre": "1130",
+      "label": "Chlortoluron",
+      "label_court": "Chlortoluron",
+      "abbr": "Chlort",
+      "unite": "µg/L",
+      "categorie": "pesticide",
+      "indicateur_cle": false,
+      "icon": "🌾",
+      "couleur": "#16A085",
+      "tagline": "Herbicide céréalier de la famille des urées substituées",
+      "desc_courte": "Anti-graminées sur blé/orge, lessivé par les pluies d'automne et d'hiver.",
+      "description": "Le chlortoluron est un herbicide anti-graminées utilisé sur blé et orge. Il est lessivé par les pluies d'automne et d'hiver. Classé CMR suspecté, il fait l'objet d'une surveillance renforcée dans le cadre de la DCE.",
+      "seuils": {
+        "vals": [
+          0.1,
+          0.5,
+          5,
+          20
+        ],
+        "inv": false,
+        "steps": [
+          {
+            "max": 0.1,
+            "classe": "Excellente",
+            "couleur": "#52B788"
+          },
+          {
+            "max": 0.5,
+            "classe": "Bonne",
+            "couleur": "#4FC3F7"
+          },
+          {
+            "max": 5,
+            "classe": "Moyenne",
+            "couleur": "#F4A261"
+          },
+          {
+            "max": 20,
+            "classe": "Mauvaise",
+            "couleur": "#E76F51"
+          },
+          {
+            "max": 9999,
+            "classe": "Critique",
+            "couleur": "#9B5DE5"
+          }
+        ]
+      },
+      "ranges": {
+        "Excellente": {
+          "range": "< 0,1 µg/L",
+          "couleur": "#52B788"
+        },
+        "Bonne": {
+          "range": "0,1–0,5 µg/L",
+          "couleur": "#4FC3F7"
+        },
+        "Moyenne": {
+          "range": "0,5–5 µg/L",
+          "couleur": "#F4A261"
+        },
+        "Mauvaise": {
+          "range": "5–20 µg/L",
+          "couleur": "#E76F51"
+        },
+        "Critique": {
+          "range": "> 20 µg/L",
+          "couleur": "#9B5DE5"
+        }
+      },
+      "impacts": {
+        "Excellente": {
+          "icon": "💧",
+          "text": "Non détecté ou traces. Bonne qualité pesticide.",
+          "bg": "rgba(82,183,136,0.08)"
+        },
+        "Bonne": {
+          "icon": "⚠️",
+          "text": "Détection saisonnière. Norme eau potable respectée.",
+          "bg": "rgba(79,195,247,0.08)"
+        },
+        "Moyenne": {
+          "icon": "🚫",
+          "text": "Pics hivernaux. Perturbation du phytoplancton possible.",
+          "bg": "rgba(244,162,97,0.08)"
+        },
+        "Mauvaise": {
+          "icon": "☠️",
+          "text": "Contamination forte. Effets toxiques sur la chaîne alimentaire.",
+          "bg": "rgba(231,111,81,0.08)"
+        },
+        "Critique": {
+          "icon": "🚨",
+          "text": "Pollution massive. Interdiction de captage. Source à identifier.",
+          "bg": "rgba(155,93,229,0.08)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,437 @@
+﻿{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}}
+\fs24
+\b VisEauOise - Documentation technique complete\b0\par
+\par
+Document redige pour etre ouvert directement dans Microsoft Word. Cette version explique le projet etape par etape, la logique de chaque script Python, l'utilite de chaque fonction, et la partie modelisation des predictions a un niveau avance.\par
+\par
+\b 1. Objet du document\b0\par
+\par
+VisEauOise est un projet de science des donnees environnementales dedie a la qualite des eaux de surface autour de Beauvais. Son objectif est double : construire une base historique exploitable a partir de sources publiques heterogenes, puis produire des previsions interpretable pour plusieurs parametres physico-chimiques, nutriments, metaux et pesticides.\par
+\par
+Le projet ne se limite pas a une suite de scripts. Il s'agit d'une chaine de traitement complete : acquisition de stations, collecte des analyses, compression des mesures, enrichissement meteorologique, structuration en table maitre, ajout de contexte spatial SIG, apprentissage de modeles, export de predictions, puis consommation dans un dashboard web statique.\par
+\par
+\b 2. Ordre reel du pipeline\b0\par
+\par
+L'ordre logique reel du projet est le suivant :\par
+- 01_recuperer_stations.py : recuperer la liste des stations autour de Beauvais.\par
+- 02_recuperer_analyses.py : telecharger les analyses Hub'Eau et ADES.\par
+- 05_compresser_analyses_v2.py : produire un fichier d'analyses plus compact, propre et dedoublonne.\par
+- 03_recuperer_meteo.py : recuperer la meteo historique en s'appuyant sur les stations presentes dans analyses_slim.csv.\par
+- 04_construire_master.py : fusionner analyses, stations et meteo dans un master_table.csv.\par
+- 04b_corriger_master.py : corriger les trous residuels du master.\par
+- 07_contexte_sig.py : produire les variables d'occupation du sol, pente et geologie dans ArcGIS Pro.\par
+- 04c_integrer_sig_master.py : reinjecter ces variables SIG dans le master.\par
+- 06_predictions_ml.py : apprendre plusieurs modeles, choisir le meilleur par parametre et exporter predictions.json.\par
+- dashboard : afficher master_table.csv et predictions.json.\par
+\par
+Des scripts supplementaires existent hors pipeline principal : 05_compresser_analyses.py comme ancienne version, fusionner_meteo.py comme utilitaire de maintenance, et test_dept.py comme script de diagnostic rapide d'API.\par
+\par
+\b 3. Lecture script par script\b0\par
+\par
+\b 3.1 - 01_recuperer_stations.py\b0\par
+\par
+\i Role scientifique et operationnel\i0\par
+Ce script recupere la population des stations de mesure de qualite des rivieres dans un rayon de 40 km autour de Beauvais. Il sert a definir l'univers spatial du projet. Sans cette etape, le projet ne sait pas quelles stations doivent etre considerees dans le territoire d'etude.\par
+\par
+\i Pourquoi ce script existe\i0\par
+Une modelisation environnementale serieuse commence par la definition du domaine geographique. Ici, on fixe un centre, une distance, puis on interroge Hub'Eau. Cela permet de travailler sur un territoire coherent et reproductible au lieu de selectionner manuellement des stations.\par
+\par
+\i Structure du code\i0\par
+- Import de requests : utile pour appeler l'API HTTP Hub'Eau.\par
+- Import de pandas : utile pour transformer la reponse JSON en table exploitable.\par
+- url : pointe vers l'endpoint v2 des stations de qualite de rivieres.\par
+- params : fixe le centre geographique, le rayon, la pagination et le format.\par
+- requests.get(...) : effectue la requete reseau.\par
+- response.raise_for_status() : transforme un statut HTTP anormal en exception Python claire.\par
+- response.json() : decode le JSON recu.\par
+- data.get("data", []) : recupere la liste des stations sans casser si la cle manque.\par
+- data.get("count", 0) : recupere le nombre total annonce par l'API.\par
+- pd.DataFrame(stations) : convertit la liste JSON en table.\par
+- colonnes_utiles : reduit la table aux attributs utiles pour le reste du pipeline.\par
+- to_csv(...) : enregistre stations_beauvaisis.csv, qui devient la reference du territoire.\par
+\par
+\i Lecture conceptuelle\i0\par
+Ce script est un script d'initialisation de domaine. Il ne fait pas encore de science predictive, mais il pose la frontiere spatiale sans laquelle les etapes suivantes n'ont pas de sens.\par
+\par
+\b 3.2 - 02_recuperer_analyses.py\b0\par
+\par
+\i Role general\i0\par
+Ce script constitue la couche d'acquisition principale du projet. Il telecharge les mesures de qualite de l'eau de surface depuis Hub'Eau, ainsi qu'un complement de contexte souterrain depuis ADES. Il alimente donc la matiere premiere de tout le reste du projet.\par
+\par
+\i Pourquoi la conception est importante\i0\par
+Le volume de donnees est grand, les APIs peuvent limiter le debit, et les telechargements sont longs. Le script a donc ete concu comme un moteur robuste de collecte avec pagination, journalisation, reprise apres coupure et ecriture incrementale.\par
+\par
+\i Variables de configuration\i0\par
+- BASE_DIR, RAW_DIR : centralisent les chemins de travail.\par
+- SORTIE, SORTIE_ADES : separent les eaux de surface et les eaux souterraines.\par
+- PROGRESSION : memorise l'etat d'avancement pour la reprise.\par
+- URL_HUBEAU, URL_ADES : definissent les deux sources externes.\par
+- PARAMS_CIBLES : dictionnaire central qui mappe les codes analytiques vers des noms interpretable.\par
+- ANNEES, DEPARTEMENTS : definissent le maillage spatio-temporel de la collecte.\par
+\par
+\i Fonction charger_progression\i0\par
+Cette fonction lit progression_analyses.csv et reconstruit un ensemble de cles de la forme departement, code_param, annee. Son but est de savoir quelles combinaisons ont deja ete telechargees. Elle sert a rendre la collecte idempotente et resumable. Le code verifie aussi le schema du fichier de progression. Si l'ancien format n'est plus compatible, il prefere repartir proprement plutot que produire des doublons silencieux.\par
+\par
+\i Fonction telecharger_combinaison\i0\par
+Cette fonction telecharge toutes les pages correspondant a une combinaison departement x parametre x annee. C'est l'unite atomique d'acquisition. Son role est essentiel : elle encapsule la logique de pagination, la gestion des statuts 200, 206, 204 et 429, les pauses anti-rate-limit, et la tolerance aux exceptions reseau. D'un point de vue architecture, elle separe la logique d'acquisition reseau de la logique d'orchestration globale.\par
+\par
+\i Fonction sauvegarder_donnees\i0\par
+Elle convertit le lot telecharge en DataFrame puis l'ajoute au CSV principal. L'ecriture se fait en mode append pour ne jamais exiger que tout le dataset tienne en memoire. Le champ nom_parametre_clean ajoute une couche semantique indispensable pour les etapes aval, car les codes seuls seraient peu lisibles.\par
+\par
+\i Fonction enregistrer_progression\i0\par
+Elle ecrit une ligne de suivi dans le fichier de progression. Son utilite est simple mais critique : ne jamais perdre l'information sur ce qui a deja ete fait. Cela transforme un script fragile en script de production capable de survivre a un crash, une coupure wifi ou une interruption utilisateur.\par
+\par
+\i Fonction telecharger_hubeau\i0\par
+Cette fonction orchestre la collecte des eaux de surface. Elle parcourt tous les departements, tous les parametres et toutes les annees. Pour chaque combinaison, elle appelle telecharger_combinaison, sauvegarde les lignes, puis enregistre la progression. Cette fonction porte la dimension industrielle du projet : decomposer un gros probleme en petites taches repetables et journalisees.\par
+\par
+\i Fonction telecharger_ades\i0\par
+Elle collecte des donnees d'eaux souterraines sur quelques parametres strategiques. Scientifiquement, ce bloc joue plutot un role de contexte hydrogeologique complementaire que de source principale du modele. Il enrichit la vision du territoire mais n'alimente pas directement la table maitre principale de la meme facon que Hub'Eau.\par
+\par
+\i Fonction resume\i0\par
+Cette fonction relit les fichiers ecrits et produit un bilan de volume, de nombre de stations et de nombre de parametres. Elle sert autant au pilotage qu'au controle qualite. Dans un pipeline long, les resumes intermediaires permettent de detecter tot les anomalies de couverture.\par
+\par
+\i Bloc if __name__ == "__main__"\i0\par
+Il fait du script un point d'entree executable. La sequence choisie est logique : d'abord Hub'Eau, ensuite ADES, puis un resume final.\par
+\par
+\b 3.3 - 03_recuperer_meteo.py\b0\par
+\par
+\i Role general\i0\par
+Ce script telecharge la meteo historique associee aux stations du projet via Open-Meteo. Il ne part pas de stations meteorologiques officielles imposees a l'avance. Il derive d'abord des zones geographiques a partir des stations d'analyse presentes dans analyses_slim.csv, puis interroge l'archive meteo par zones arrondies.\par
+\par
+\i Pourquoi le design par zones est pertinent\i0\par
+Beaucoup de stations d'analyse sont proches geographiquement. Arrondir latitude et longitude au dixieme degre permet de mutualiser les appels reseau. On remplace ainsi un telechargement station par station par un telechargement zone par zone, ce qui reduit le cout reseau et le temps total.\par
+\par
+\i Fonction reset_fichiers\i0\par
+Cette fonction supprime proprement les fichiers de sortie, de progression et de cache lorsqu'un etat incoherent est detecte. Son but n'est pas de vider arbitrairement le travail, mais d'eviter des reprises fausses. En science des donnees, un faux resume est plus dangereux qu'un recalcul.\par
+\par
+\i Fonction charger_progression\i0\par
+Elle relit meteo_progression.csv et reconstruit l'ensemble des zones deja telechargees. Elle sert a reprendre un telechargement long sans recontacter des zones deja recuperees.\par
+\par
+\i Fonction cache_compatible\i0\par
+Elle verifie si le cache couvre bien la plage DATE_DEBUT - DATE_FIN demandee. Cette fonction est importante conceptuellement : elle distingue l'existence d'un cache de sa validite scientifique. Un cache partiel ou sur une mauvaise periode doit etre invalide.\par
+\par
+\i Fonction append_cache\i0\par
+Elle ajoute au fil de l'eau les donnees d'une zone dans meteo_zones_cache.csv. C'est une ecriture incrementale robuste qui evite d'attendre la fin du processus pour sauvegarder.\par
+\par
+\i Fonction append_progression\i0\par
+Elle enregistre la zone validee une fois le telechargement reussi. C'est l'equivalent meteorologique du journal de progression du script d'analyses.\par
+\par
+\i Corps principal du script\i0\par
+Le script charge les stations depuis analyses_slim.csv, convertit les coordonnees en numerique, cree des zones arrondies lat_r et lon_r, puis boucle sur chaque zone a telecharger. Chaque reponse Open-Meteo est transformee en table journaliere avec precipitation, temperature maximale, minimale et moyenne. Enfin, le cache est reassemble et projete de nouveau sur les stations, ce qui produit meteo_stations.csv.\par
+\par
+\i Interet scientifique\i0\par
+La meteo est un ensemble de covariables exogenes. Elle aide a expliquer les variations de concentrations, par exemple via dilution par la pluie, concentration en periode seche, ou effets de temperature sur certaines dynamiques biogeochimiques.\par
+\par
+\b 3.4 - 05_compresser_analyses.py\b0\par
+\par
+\i Statut du script\i0\par
+Ce script est l'ancienne version de la compression. Il reste utile pour comprendre l'evolution du projet mais la version privilegiee pour l'usage courant est 05_compresser_analyses_v2.py.\par
+\par
+\i Role\i0\par
+Le but est de lire un gros fichier d'analyses enrichies par morceaux, de ne garder que les colonnes pertinentes, d'eliminer les resultats non numeriques et de produire un fichier plus compact : analyses_slim.csv.\par
+\par
+\i Pourquoi cette etape est necessaire\i0\par
+Un gros fichier brut ralentit tout le pipeline. La compression joue ici un role de reduction dimensionnelle simple mais cruciale : elle diminue la taille disque, la memoire necessaire et le temps de lecture des scripts suivants.\par
+\par
+\i Lecture du code\i0\par
+- ENTREE et SORTIE fixent les deux fichiers.\par
+- COLS_UTILES definit un schema minimal utile pour le projet.\par
+- La lecture par chunks de 100000 lignes evite une explosion memoire.\par
+- pd.to_numeric(..., errors="coerce") transforme les valeurs non numeriques en NaN pour pouvoir les supprimer proprement.\par
+- L'ecriture en append permet un traitement incremental.\par
+- La verification finale recompte les stations uniques sur tout le fichier et affiche les colonnes conservees.\par
+\par
+\b 3.5 - 05_compresser_analyses_v2.py\b0\par
+\par
+\i Role\i0\par
+Cette version modernisee reprend l'objectif du script precedent, mais de facon plus robuste. Elle peut traiter plusieurs sources d'entree, harmoniser leur schema, nettoyer les types, supprimer les doublons et trier le resultat final.\par
+\par
+\i Pourquoi cette version est meilleure\i0\par
+Le projet a evolue et les donnees ne proviennent pas toujours d'un seul fichier exactement formate. Cette version assume explicitement l'heterogeneite des sources. Elle gere l'absence de colonnes, prend en charge la coexistence d'un fichier enrichi et d'un fichier brut Hub'Eau, puis consolide tout cela dans une sortie unique.\par
+\par
+\i Lecture de la structure\i0\par
+- FICHIERS_ENTREE : liste priorisee des sources possibles.\par
+- COLS_UTILES : schema cible du fichier slim.\par
+- Suppression preventive de l'ancienne sortie : garantit que l'on reconstruit un fichier propre.\par
+- Detection des fichiers existants : evite un plantage tardif et donne un diagnostic immediat.\par
+- Pour chaque chunk, le script ne garde que les colonnes disponibles puis ajoute en NA celles qui manquent. C'est une forme simple de schema alignment.\par
+- Les colonnes resultat et date_prelevement sont forcees dans les bons types avant filtrage.\par
+- code_station et code_parametre sont standardises en texte pour stabiliser les jointures futures.\par
+- La deduplication finale par station, date et parametre evite la surrepresentation artificielle d'un meme evenement analytique.\par
+\par
+\i Interet methodologique\i0\par
+Dans un projet de prediction, la qualite du modele ne peut jamais depasser la qualite de la table d'apprentissage. La deduplication et l'harmonisation de schema sont donc des operations de validite interne, pas seulement de nettoyage cosmetique.\par
+\par
+\b 3.6 - 04_construire_master.py\b0\par
+\par
+\i Role\i0\par
+Ce script produit master_table.csv, c'est-a-dire la table centrale du projet. Toutes les mesures retenues y sont alignees avec leurs informations stationnelles, geographiques, meteorologiques et temporelles. C'est cette table qui devient l'entree principale de la modelisation.\par
+\par
+\i Fonction clean_code\i0\par
+Cette fonction supprime les espaces et les zeros non significatifs en tete des codes station. Elle parait simple, mais elle est capitale pour la coherence des jointures. Dans les bases administratives, un meme identifiant peut apparaitre sous plusieurs formes textuelles. Sans normalisation, des fusions pourtant legitimes echouent silencieusement.\par
+\par
+\i Bloc 1 - chargement\i0\par
+Le script charge trois sources : stations_beauvaisis.csv, meteo_stations.csv et analyses_slim.csv. Ce triptyque correspond au coeur du projet : ou mesure-t-on, quoi mesure-t-on, dans quel contexte meteorologique.\par
+\par
+\i Bloc 2 - nettoyage des analyses\i0\par
+- code_station est standardise par clean_code.\par
+- date_prelevement est convertie en datetime afin de permettre tri, filtrage et creation de variables temporelles.\par
+- resultat est force en numerique afin d'exclure les mesures non exploitables quantitativement.\par
+- PARAMS mappe les codes vers des libelles scientifiques interpretable.\par
+- Le groupby par station, date et parametre avec mediane sert a aggreger les doublons analytiques. La mediane est un choix robuste vis-a-vis des valeurs extremes et plus prudent que la moyenne.\par
+\par
+\i Bloc 3 - coordonnees et metadata station\i0\par
+Le script reintegre latitude, longitude, libelle_station, commune, departement et cours d'eau. Cette etape est fondamentale pour l'interpretabilite. Une prediction environnementale sans ancrage territorial perd beaucoup de sa valeur operationnelle.\par
+\par
+\i Bloc 4 - jointure meteo\i0\par
+Le script commence par une jointure stricte station-date. Puis, pour les lignes sans meteo, il cherche la station meteo la plus proche via une distance euclidienne simple dans l'espace latitude-longitude. Cette strategie hybride maximise le taux de couverture tout en gardant une logique spatiale plausible.\par
+\par
+\i Bloc 5 - variables temporelles\i0\par
+Le script derive annee, mois et saison. Ces variables ne sont pas seulement descriptives. Elles preparent le terrain pour les modeles qui doivent representer la saisonnalite hydrochimique.\par
+\par
+\i Bloc 6 - sauvegarde\i0\par
+Le script ecrit master_table.csv et affiche un diagnostic final : nombre de lignes, stations, couverture meteo et periode. Ce resume agit comme un controle de coherence global du jeu d'apprentissage.\par
+\par
+\b 3.7 - 04b_corriger_master.py\b0\par
+\par
+\i Role\i0\par
+Ce script corrige le master apres sa premiere construction. Il ne remplace pas 04_construire_master.py ; il intervient en seconde passe pour recuperer des informations manquantes qui n'ont pas pu etre resolues lors de la jointure initiale.\par
+\par
+\i Correction 1 - communes et attributs station\i0\par
+Le script relit analyses_slim.csv pour reconstruire une reference stationnelle de secours. Il groupe par code_station et prend la premiere valeur non nulle disponible pour des champs comme libelle_commune, libelle_departement et nom_cours_eau. Ensuite, il remplit dans le master les trous residuels par merge puis fillna. Cette logique est une forme d'imputation deterministe par connaissance metier.\par
+\par
+\i Correction 2 - meteo manquante\i0\par
+Pour les lignes encore depourvues de meteo, le script calcule une climatologie mensuelle par station. Il groupe par station et mois, calcule la moyenne de plusieurs variables meteorologiques, puis remplit les valeurs manquantes avec cette climatologie. Le principe scientifique est fort : lorsqu'une observation exogene manque, on prefere une attente saisonniere conditionnelle plutot qu'une valeur globale unique.\par
+\par
+\i Pourquoi ce script est utile\i0\par
+Dans les pipelines reels, une seule passe de fusion ne suffit presque jamais. Ce script formalise la notion de post-correction, essentielle pour transformer un assemblage de sources imparfaites en table d'apprentissage suffisamment dense.\par
+\par
+\b 3.8 - fusionner_meteo.py\b0\par
+\par
+\i Role\i0\par
+Ce script est un utilitaire de maintenance. Il fusionne un fichier meteo principal et un fichier de complement, dedoublonne par station et date, trie le resultat, puis reecrit meteo_stations.csv.\par
+\par
+\i Pourquoi il existe\i0\par
+Dans la pratique, on peut etre amene a telecharger un complement meteorologique sur une nouvelle periode ou a recuperer des donnees manquantes. Plutot que de regenerer tout l'historique, ce petit script propose une fusion propre et rapide.\par
+\par
+\i Lecture du code\i0\par
+- Lecture de deux CSV meteorologiques.\par
+- Concat verticale des deux tables.\par
+- Conversion de la date pour securiser la deduplication temporelle.\par
+- drop_duplicates sur code_station et date pour garder une seule ligne par observation.\par
+- Tri final, re-ecriture, et affichage de la date maximale.\par
+\par
+\b 3.9 - test_dept.py\b0\par
+\par
+\i Role\i0\par
+Ce script n'appartient pas au pipeline de production. C'est un probe de diagnostic qui interroge Hub'Eau sur trois departements et affiche le nombre de mesures disponibles.\par
+\par
+\i Utilite pratique\i0\par
+Avant de lancer une collecte lourde, il est sain de verifier rapidement si l'API repond et si la granularite territoriale choisie est pertinente. Ce script joue ce role d'exploration rapide.\par
+\par
+\i Lecture du code\i0\par
+- La boucle sur 60, 80 et 02 permet une comparaison immediate de couverture.\par
+- size=1 suffit car l'objectif n'est pas de telecharger les donnees, mais de lire count.\par
+- Le bloc try/except protege contre les erreurs reseau et donne un retour minimal mais utile.\par
+\par
+\b 3.10 - 07_contexte_sig.py\b0\par
+\par
+\i Role\i0\par
+Ce script fabrique le contexte spatial des stations dans ArcGIS Pro. Il calcule des indicateurs autour de chaque station, notamment l'occupation du sol, la pente moyenne et la geologie. Ce sont des variables tres importantes pour expliquer les pressions diffuses, le ruissellement, l'erosion et la vulnerabilite du milieu.\par
+\par
+\i Pourquoi ArcGIS Pro est utilise ici\i0\par
+Certaines operations spatiales sont couteuses et demandent des outils SIG specialises : buffers, clipping raster, tabulate area, pente, zonal statistics, jointure spatiale. ArcGIS Pro apporte un cadre robuste pour ces calculs, particulierement avec des rasters volumineux et des couches Living Atlas.\par
+\par
+\i Fonction load_checkpoint\i0\par
+Elle charge le checkpoint JSON des etapes SIG deja terminees. Cette fonction est vitale car les calculs spatiaux peuvent etre longs et sensibles a l'environnement bureautique. Elle permet de reprendre sans recalculer toute la chaine.\par
+\par
+\i Fonction save_checkpoint\i0\par
+Elle persiste l'etat courant sur disque. Son role est de rendre durable l'avancement, exactement comme un systeme de journal dans un pipeline batch.\par
+\par
+\i Fonction step_done\i0\par
+Elle verifie si une etape precise est deja marquee comme accomplie. C'est une abstraction simple mais puissante : le script devient declaratif, et chaque bloc peut se comporter comme une tache independante.\par
+\par
+\i Fonction mark_done\i0\par
+Elle ajoute une etape a la liste des etapes terminees puis sauvegarde le checkpoint. Son utilite est de securiser immediatement chaque succes partiel.\par
+\par
+\i Fonction trouver_raster\i0\par
+Elle cherche un raster soit en local, soit dans la carte ArcGIS courante. Cela donne de la flexibilite au projet : on peut travailler avec des sources deja exportees sur disque ou directement avec des couches presentes dans la session ArcGIS.\par
+\par
+\i Fonction clipper_raster\i0\par
+Cette fonction est une piece d'ingenierie pratique remarquable. Elle tente successivement plusieurs methodes de clipping ou d'export raster. Pourquoi autant de methodes ? Parce que les environnements SIG sont souvent capricieux selon les types de source, les verrous de couche ou les limitations de service. Cette redondance est une forme de robustesse operationnelle.\par
+\par
+\i Etape 0 - emprise\i0\par
+Le script construit l'emprise geographique globale du projet a partir du min et du max des coordonnees station, avec une marge. Cette emprise sert a borner tous les traitements SIG suivants.\par
+\par
+\i Etape 1 - import stations et buffers\i0\par
+Les stations sont converties en points, reprojetees en Lambert-93, puis bufferisees a 500 m. Le buffer correspond ici a l'hypothese de contexte local autour de la station. Il sert d'unite d'observation spatiale pour calculer l'environnement immediate du point de mesure.\par
+\par
+\i Etape 3 - occupation du sol\i0\par
+Le script utilise TabulateArea pour estimer la proportion de chaque classe d'occupation du sol dans les buffers. On obtient ainsi des variables comme pct_Cultures, pct_Bati, pct_Prairies ou pct_Arbres. Scientifiquement, ces variables servent a capter les pressions diffuses agricoles, urbaines ou naturelles.\par
+\par
+\i Etape 4 - pente moyenne\i0\par
+A partir du DEM, le script calcule d'abord un raster de pente, puis une statistique zonale moyenne par buffer. La pente moyenne est une variable hydro-geomorphologique importante car elle influence ruissellement, vitesse d'ecoulement et transfert de polluants.\par
+\par
+\i Etape 5 - geologie\i0\par
+Le script associe aux stations une information geologique soit depuis un shapefile local, soit via un WFS BRGM. L'objectif est d'encoder des proprietes profondes du substrat susceptibles d'influencer la chimie de l'eau et les capacites de stockage, filtration ou relargage.\par
+\par
+\i Etape 6 - export\i0\par
+Le script consolide les resultats dans stations_context.csv. C'est le pont entre le monde SIG et le monde tabulaire pandas.\par
+\par
+\b 3.11 - 04c_integrer_sig_master.py\b0\par
+\par
+\i Role\i0\par
+Ce script prend stations_context.csv et l'injecte dans master_table.csv. Son but est de transformer des indicateurs spatiaux calcules par station en features directement utilisables par les modeles.\par
+\par
+\i Fonction clean_code\i0\par
+Comme dans 04_construire_master.py, cette fonction standardise les identifiants station. Sans cette normalisation, la fusion stationnelle pourrait echouer sur des details de format.\par
+\par
+\i Bloc de chargement\i0\par
+Le script charge le master existant puis le contexte SIG. Il verifie aussi explicitement l'existence de stations_context.csv, ce qui rend le message d'erreur plus pedagogique si l'etape ArcGIS n'a pas encore ete faite.\par
+\par
+\i Suppression des anciennes colonnes SIG\i0\par
+Avant la nouvelle fusion, le script retire d'eventuelles colonnes pct_, pente_moy_deg ou geologie deja presentes. Ce choix evite l'empilement de versions incoherentes.\par
+\par
+\i Fusion et diagnostic de remplissage\i0\par
+Le merge ajoute les variables SIG au master. Ensuite, le script compte le nombre de lignes non nulles par colonne. Ce diagnostic est crucial, car une variable SIG tres peu remplie peut etre inutile ou dangereuse pour un modele.\par
+\par
+\i Encodage de la geologie\i0\par
+Le code conserve les cinq formations geologiques les plus frequentes, regroupe le reste dans Autre, puis applique un encodage one-hot. C'est une solution pragmatique pour transformer une variable qualitative a haute cardinalite en variables numeriques compatibles avec les modeles.\par
+\par
+\b 3.12 - 06_predictions_ml.py\b0\par
+\par
+\i Place du script dans le projet\i0\par
+Ce script est le coeur analytique de VisEauOise. Il lit le master, construit des representations temporelles et exogenes, compare plusieurs familles de modeles, choisit le meilleur modele par station et par parametre, puis exporte le tout dans predictions.json.\par
+\par
+\i Philosophie du script\i0\par
+Le script n'impose pas un unique paradigme de prediction. Il met en concurrence des approches structurelles, statistiques classiques, arbres de decision et deep learning. Cette strategie est pertinente lorsque les series sont tres heterogenes : certaines stations ont peu de points, d'autres montrent de la saisonnalite, d'autres encore sont mieux expliquees par les covariables.\par
+\par
+\i Configuration et dependances optionnelles\i0\par
+- logging : assure une tracabilite fine de l'execution.\par
+- statsmodels, lightgbm, neuralforecast, statsforecast : certaines dependances sont optionnelles ; le script degrade proprement si elles ne sont pas installees.\par
+- HORIZON_COURT et HORIZON_LONG distinguent un horizon d'usage plus fiable et un horizon plus speculatif.\par
+- SAVE_EVERY securise des checkpoints de predictions.\par
+- MIN_MESURES et MIN_NBEATS evitent de lancer des modeles sur des series trop pauvres.\par
+- PARAMS_CIBLES definit l'espace des variables reponse que l'on souhaite predire.\par
+\par
+\i Fonction score_qualite\i0\par
+Cette fonction transforme une concentration predite ou observee en classe de qualite. Elle s'appuie sur des seuils differents selon les parametres et gere aussi les cas inverses comme l'oxygene dissous, ainsi que le cas particulier du pH. Scientifiquement, cette fonction cree le pont entre prediction quantitative et interpretation ecologique ou reglementaire.\par
+\par
+\i Fonction build_climatologie\i0\par
+Elle calcule, pour une station meteo donnee, une moyenne mensuelle de precipitation, pluie cumulee et temperature. Cette climatologie sert de prior saisonnier pour les dates futures. Le point conceptuel important est qu'on n'utilise pas la vraie meteo future, inconnue, mais une esperance conditionnelle par mois.\par
+\par
+\i Fonction clip_outliers\i0\par
+Elle tronque les valeurs extremes selon une regle IQR x 3. Son but n'est pas de nier l'existence d'evenements rares, mais d'eviter qu'une valeur aberrante unique destabilise fortement l'ajustement de modeles sur de petites series.\par
+\par
+\i Fonction ts_cv_mae\i0\par
+Elle realise une validation croisee temporelle par TimeSeriesSplit et renvoie la MAE moyenne. Le choix temporel est fondamental : on ne doit jamais melanger futur et passe dans l'evaluation d'un modele de serie temporelle.\par
+\par
+\i Fonction confiance_from_mae\i0\par
+Elle convertit la MAE relative en un niveau qualitatif de confiance : haute, moyenne, faible ou aucune. Cela permet au dashboard de communiquer une information d'incertitude simple a l'utilisateur final.\par
+\par
+\i Fonction build_features_vectorise\i0\par
+Cette fonction construit la table de features pour les modeles supervises. Elle derive des variables calendaires, des sinus et cosinus de saisonnalite, une tendance, des lags, une moyenne glissante, les variables meteo et les variables SIG. Le point d'ingenierie important est qu'elle procede de facon vectorisee, donc beaucoup plus rapide qu'une construction ligne par ligne.\par
+\par
+\i Fonction bootstrap_uncertainty\i0\par
+Elle estime l'incertitude des predictions futures en reapprenant plusieurs fois le modele sur des echantillons bootstrap du train. On mesure ensuite la dispersion moyenne des predictions. Cette fonction donne une approximation de l'incertitude algorithmique due a la variabilite de l'echantillon d'apprentissage.\par
+\par
+\i Fonction _prepare_xy\i0\par
+Elle prepare X, y et la liste des features actives pour les modeles tabulaires. Elle gere aussi l'imputation climatologique des variables meteo lorsque c'est pertinent. Son role est de separer proprement la logique de preparation de donnees de la logique d'entrainement.\par
+\par
+\i Fonction _future_feat_row\i0\par
+Elle construit la ligne de features correspondant a une date future. On y retrouve la saisonnalite, les lags recursifs, les covariables meteorologiques climatologiques et les variables spatiales constantes. Cette fonction est centrale pour le mecanisme de prediction autoregressive en rolling.\par
+\par
+\i Fonction run_prophet\i0\par
+Elle ajuste un modele Prophet sur la serie brute date-resultat, produit une prevision future et tente une estimation de MAE par validation croisee calendaire. Si cette etape echoue, elle applique un fallback temporel 80/20. Prophet est ici traite comme un modele structurel interpretable de tendance plus saisonnalite.\par
+\par
+\i Fonction _rolling_predict\i0\par
+C'est le moteur commun a LightGBM et Random Forest. Il ajuste un modele sur les features tabulaires, puis predit en boucle les jours futurs en recyclant les predictions precedentes comme nouveaux lags. Cette mutualisation de code est importante car elle separe la logique de forecast recursive de la nature exacte du modele.\par
+\par
+\i Fonction run_lightgbm\i0\par
+Elle instancie un LGBMRegressor, prepare les donnees sans imputation forcee des NaN meteo, puis appelle _rolling_predict. LightGBM est privilegie ici pour sa capacite a gerer nativement les valeurs manquantes et a apprendre des interactions non lineaires.\par
+\par
+\i Fonction run_random_forest\i0\par
+Elle construit un RandomForestRegressor puis reutilise _rolling_predict. Random Forest sert de modele d'ensemble robuste et relativement peu sensible aux hypothese parametriques.\par
+\par
+\i Fonction run_nbeats\i0\par
+Elle applique un modele N-BEATS via neuralforecast, seulement si la serie contient assez de mesures. Le script limite volontairement max_steps pour reduire le risque d'overfitting sur petites series. N-BEATS joue le role d'un modele profond pur de serie temporelle.\par
+\par
+\i Fonction run_theta\i0\par
+Elle applique la methode Theta via statsforecast. La logique de validation est un split temporel 70/30. Theta est utile sur des series courtes ou de structure simple.\par
+\par
+\i Fonction run_sarima\i0\par
+Elle ajuste un modele SARIMA avec ordre adaptatif selon la longueur de la serie. Elle calcule une MAE par split temporel puis genere des previsions avec intervalle de confiance a 80 pourcent. Ce modele sert de reference statistique classique sur les dependances autoregressives et saisonnieres.\par
+\par
+\i Fonction traiter_station\i0\par
+C'est l'unite parallellisable du pipeline de prediction. Pour une station donnee, la fonction extrait les series par parametre, construit l'historique mensuel pour le dashboard, genere les features, lance tous les modeles disponibles, filtre ceux sans MAE valide, choisit le meilleur sur la base de la plus petite MAE, puis assemble la structure JSON finale. En termes d'architecture, cette fonction concentre la logique de competition de modeles.\par
+\par
+\i Fonction _sauvegarder_checkpoint\i0\par
+Elle ecrit un JSON intermediaire sur disque. Son but est de ne pas perdre des heures de calcul en cas d'interruption.\par
+\par
+\i Boucle principale\i0\par
+Le script parcourt toutes les stations, soit en parallel via joblib, soit en mode sequentiel. A l'issue du calcul, il exporte predictions.json avec des metadonnees, les predictions du meilleur modele, les predictions de tous les modeles, les MAE associees, les statistiques d'historique et des informations de confiance.\par
+\par
+\i Vision d'ensemble de la sortie predictions.json\i0\par
+La sortie n'est pas seulement un vecteur de prevision. C'est un objet riche, pense pour le dashboard et l'analyse : historique mensuel, meilleur modele, confiance, incertitude bootstrap, predictions, predictions de tous les modeles, scores d'erreur et statistiques descriptives. Cela transforme le resultat en produit analytique interpretable plutot qu'en simple nombre.\par
+\par
+\b 4. Explication avancee des modeles de prediction\b0\par
+\par
+\i 4.1 Nature scientifique du probleme\i0\par
+Le projet cherche a predire des concentrations ou indicateurs de qualite de l'eau observes de maniere irreguliere dans le temps, avec une forte heterogeneite inter-stations, des changements de regime possibles, des influences meteorologiques et spatiales, et des distributions parfois asymetriques. Nous sommes donc face a un probleme hybride de serie temporelle, regression supervisee exogene et inference environnementale. Aucun modele unique ne domine necessairement partout. D'ou l'interet d'un panel de modeles.\par
+\par
+\i 4.2 Prophet\i0\par
+Prophet peut etre vu comme un modele additif de la forme y(t) = g(t) + s(t) + e(t), ou g(t) represente la tendance piecewise lineaire ou logistique et s(t) la saisonnalite. Dans VisEauOise, il n'y a pas d'effet vacances ou jours feries exploite, donc le coeur utile est tendance plus saisonnalite annuelle. Son interet est double : il est interpretable, et il gere assez bien des series a pas temporel non parfaitement regulier lorsque les dates sont explicites. Sur des series hydrochimiques, Prophet capte surtout les regimes lents et les motifs saisonniers repetes.\par
+\par
+\i 4.3 SARIMA\i0\par
+SARIMA repose sur une formulation autoregressive integree a moyenne mobile avec composante saisonniere. Formellement, on peut ecrire : Phi_P(B s) phi_p(B) (1 - B)^d (1 - B^s)^D y_t = Theta_Q(B s) theta_q(B) epsilon_t, ou B est l'operateur de retard. L'interet de SARIMA est sa capacite a modeliser explicitement dependance temporelle, differenciation et periodicite. Dans VisEauOise, l'ordre est adapte a la longueur de la serie pour eviter le surparametrage. Ce modele fournit aussi des intervalles de confiance analytiques, utiles pour la communication de l'incertitude.\par
+\par
+\i 4.4 LightGBM\i0\par
+LightGBM est un modele d'ensemble de type gradient boosting sur arbres. Il cherche a minimiser une fonction de perte en ajoutant iterativement des arbres faibles qui corrigent les residus du modele precedent. L'interet pour VisEauOise est majeur : il peut ingerer des features heterogenes, apprendre des interactions non lineaires entre lags, saisonnalite, meteo et variables SIG, et tolerer les valeurs manquantes. Sur des donnees environnementales tabulaires, cette flexibilite est precieuse car les mecanismes sont souvent non lineaires, par exemple l'effet combine pluie x occupation du sol x saison.\par
+\par
+\i 4.5 Random Forest\i0\par
+Random Forest apprend de nombreux arbres de decision sur des sous-echantillons bootstrap et moyenne ensuite leurs predictions. C'est un estimateur a variance reduite, robuste aux distributions non gaussiennes et a de nombreuses interactions. Il est souvent moins performant que le boosting sur des jeux tres structures, mais il reste une excellente base de comparaison grace a sa stabilite et sa faible sensibilite au tuning.\par
+\par
+\i 4.6 N-BEATS\i0\par
+N-BEATS est un modele profond pour series temporelles fonde sur des blocs fully-connected empiles qui apprennent alternativement un backcast et un forecast. L'idee fondamentale est une decomposition residuelle progressive : chaque bloc explique une partie du signal passe et laisse un residu a expliquer au bloc suivant. D'un point de vue recherche, N-BEATS est interessant car il ne repose pas sur une specification manuelle de tendance, saisonnalite ou ARIMA. Il apprend des bases de representation directement depuis les donnees. Dans VisEauOise, il est active seulement si la serie est suffisamment longue, car les reseaux profonds ont besoin d'un minimum d'information pour generaliser.\par
+\par
+\i 4.7 Theta\i0\par
+La methode Theta, celebre depuis les competitions de forecasting, decompose implicitement la serie en plusieurs lignes Theta qui modifient la courbure du signal avant recombinaison. Intuitivement, elle se positionne entre extrapolation de tendance et lissage exponentiel. Son grand avantage est son excellent comportement sur des series courtes a moyenne structurelle relativement simple. Dans un portefeuille de modeles, Theta fournit souvent un baseline tres fort et difficile a battre sur petites series.\par
+\par
+\i 4.8 Pourquoi plusieurs modeles en concurrence\i0\par
+Le bon cadre epistemologique ici est celui du model uncertainty. On ne sait pas a priori si la dynamique d'un parametre a une station donnee est mieux representee par une structure additive, autoregressive, non lineaire tabulaire ou profonde. Plutot que de choisir dogmatiquement une famille, le script laisse les modeles concourir et selectionne le meilleur sur une metrique hors echantillon. Cette approche est beaucoup plus defensable scientifiquement qu'un choix unique impose partout.\par
+\par
+\i 4.9 Validation temporelle\i0\par
+Le script utilise des strategies d'evaluation compatibles avec la causalite temporelle. Pour les modeles tabulaires, il emploie TimeSeriesSplit. Pour Prophet, SARIMA, Theta et N-BEATS, il applique des splits ou validations calendaires respectant l'ordre du temps. C'est un point methodologique essentiel : une cross-validation aleatoire donnerait des performances artificiellement optimistes car elle laisserait fuiter le futur vers le passe.\par
+\par
+\i 4.10 Metrique MAE et selection\i0\par
+La MAE, moyenne des erreurs absolues, est un choix tres pertinent pour les concentrations environnementales. Elle est facile a interpreter dans l'unite physique du parametre, moins sensible que la RMSE aux grandes erreurs isolees, et compatible avec des distributions potentiellement asymetriques. Le script choisit le meilleur modele par minimisation de la MAE disponible.\par
+\par
+\i 4.11 Bootstrap d'incertitude\i0\par
+Le bootstrap mis en oeuvre n'est pas un intervalle bayesien ni un intervalle predictive complet. C'est une estimation empirique de l'instabilite du modele face au re-echantillonnage de l'ensemble d'apprentissage. Cette approche est particulierement pertinente lorsque l'on travaille sur des jeux de taille modeste et heterogene. Elle mesure une partie de l'incertitude epistemique, c'est-a-dire l'incertitude sur le modele lui-meme due a l'information limitee disponible.\par
+\par
+\i 4.12 Climatologie et covariables exogenes futures\i0\par
+Un point delicat dans toute prevision environnementale est l'indisponibilite des covariables futures. VisEauOise adopte une solution scientifiquement defendable : utiliser la climatologie mensuelle historique comme proxy de l'exogene futur. Cela revient a injecter une attente conditionnelle E[X futur | mois]. Cette hypothese n'est pas parfaite, mais elle evite le biais encore plus grand qui consisterait a utiliser la vraie meteo future ou a supposer des valeurs arbitraires constantes.\par
+\par
+\i 4.13 Variables spatiales et inference environnementale\i0\par
+Les variables d'occupation du sol, de pente et de geologie jouent le role de context features. Elles ne varient pas dans le temps a l'echelle du jeu de donnees, mais elles permettent au modele de differencier structurellement les stations. En langage statistique, elles introduisent de l'heterogeneite inter-unites et peuvent capturer une partie de la structure latente des pressions anthropiques ou des proprietes du bassin versant local.\par
+\par
+\i 4.14 Limites scientifiques actuelles\i0\par
+- Les mesures sont parfois irregulieres dans le temps, alors que certains modeles aiment des frequences regulieres.\par
+- Les predictions sont exprimees sur un horizon journalier, tandis que certaines familles de modeles sont plus naturelles en mensuel.\par
+- L'incertitude totale n'est pas entierement quantifiee : il manque l'incertitude de mesure et l'incertitude sur les covariables futures.\par
+- La selection par MAE ne capture pas toutes les dimensions de qualite, par exemple la capacite a predire les pics.\par
+- L'imputation climatologique, bien que rationnelle, introduit une hypothese forte de stationnarite saisonniere.\par
+\par
+\i 4.15 Ce qui donne au projet une vraie valeur academique\i0\par
+La valeur du projet vient de la combinaison de plusieurs niveaux de modelisation : standardisation de donnees environnementales heterogenes, enrichissement spatial, construction de covariables exogenes, comparaison multi-modeles, validation temporelle, et restitution interpretable. Autrement dit, le projet n'est pas seulement un exercice de machine learning. C'est une chaine complete d'inference environnementale assistee par modeles predictifs.\par
+\par
+\b 5. Conclusion generale\b0\par
+\par
++ Sur le plan ingenierie, VisEauOise est un pipeline de production de donnees environnementales et de previsions.\par
++ Sur le plan scientifique, c'est un systeme d'inference hybride reliant hydrochimie, meteorologie, geographie et apprentissage statistique.\par
++ Sur le plan pedagogique, chaque script a un role net : acquisition, reduction, enrichissement, structuration, prediction ou visualisation.\par
+\par
+Si ce document est utilise pour un memoire, un rapport de stage, une these ou une soutenance, il peut servir de base principale. Il peut encore etre enrichi par des schemas, des equations formelles supplementaires, une bibliographie methodologique et une annexe de variables parametre par parametre.\par
+\par
+}

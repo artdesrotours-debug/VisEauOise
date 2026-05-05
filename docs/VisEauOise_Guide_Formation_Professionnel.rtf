@@ -1,0 +1,819 @@
+﻿{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}{\f1 Consolas;}}
+\paperw11907\paperh16839\margl1134\margr1134\margt1134\margb1134
+\viewkind4\uc1
+\pard\qc\sa260\sb260\f0\fs44\b VisEauOise\par
+\fs34 Guide de formation complet\par
+\fs24\b0 De debutant a autonome sur le projet, les donnees, les scripts et les modeles\par
+\par
+\fs22 Version pedagogique enrichie - 25 mars 2026\par
+\par
+\fs24 Ce document est concu comme un support de montee en competence. Son but n'est pas seulement de decrire le projet, mais de permettre a une personne debutante de comprendre ce que fait chaque script, pourquoi il existe, comment il s'articule avec les autres, et comment raisonner comme un professionnel sur ce sujet.\par
+\par
+\fs22 Workspace : \f1 C:\\VisEauOise\f0\par
+\par
+\page
+
+\pard\sa220\sb180\f0\fs32\b Sommaire\b0\par
+\pard\sa90\sb90\fs24
+1. Comment lire ce guide\par
+2. Fondamentaux du domaine : qualite de l'eau, meteo, SIG et prediction\par
+3. Architecture du projet et logique du pipeline\par
+4. Lecture professionnelle de chaque script Python\par
+5. Theorie avancee des modeles de prediction\par
+6. Exploitation, verification, debogage et bonnes pratiques\par
+7. Parcours recommande pour devenir autonome sur le projet\par
+\par
+\pard\sa220\sb180\fs32\b 1. Comment lire ce guide\b0\par
+\pard\sa110\sb110\fs24
+Ce document a ete pense comme un parcours de formation. Il peut etre lu de trois manieres :\par
+- Lecture debutant : lire dans l'ordre du debut a la fin.\par
+- Lecture projet : commencer par l'architecture et le pipeline, puis aller sur les scripts.\par
+- Lecture expert metier : aller directement sur les sections modeles, limites scientifiques et exploitation.\par
+\par
+Le point cle est le suivant : pour devenir professionnel sur ce projet, il ne suffit pas de savoir lancer les scripts. Il faut comprendre quatre niveaux en meme temps :\par
+- Le niveau metier : que mesure-t-on dans l'eau et pourquoi est-ce important.\par
+- Le niveau data : comment les donnees sont acquises, nettoyees, fusionnees et verifiees.\par
+- Le niveau logiciel : comment les scripts se chainent et comment le code est structure.\par
+- Le niveau scientifique : quels modeles sont utilises, quelles hypotheses ils font, et quelles limites ils ont.\par
+\par
+\b Ce que tu dois savoir faire a la fin de ce guide\b0\par
+- Expliquer le projet a quelqu'un d'autre sans lire le code.\par
+- Rejouer le pipeline dans le bon ordre.\par
+- Comprendre le role de chaque fichier produit.\par
+- Lire les scripts Python sans etre perdu.\par
+- Identifier ou corriger un probleme de donnees, de jointure, de meteo ou de prediction.\par
+- Comprendre pourquoi un modele a ete retenu plutot qu'un autre.\par
+- Expliquer de facon credible la valeur scientifique et les limites du projet.\par
+\par
+\b Mini-glossaire indispensable\b0\par
+- Station : point de mesure sur un cours d'eau.\par
+- Analyse : mesure d'un parametre a une date donnee.\par
+- Parametre : variable mesuree, par exemple nitrates, pH ou plomb.\par
+- Serie temporelle : suite de valeurs observees au cours du temps.\par
+- Feature : variable explicative utilisee par un modele.\par
+- Covariable exogene : variable explicative externe a la serie cible, par exemple la pluie.\par
+- Climatologie : moyenne historique conditionnee par le mois ou la saison.\par
+- SIG : systeme d'information geographique.\par
+- MAE : mean absolute error, moyenne des erreurs absolues.\par
+- Checkpoint : sauvegarde intermediaire permettant la reprise.\par
+\par
+\page
+
+\pard\sa220\sb180\fs32\b 2. Fondamentaux du domaine\b0\par
+\pard\sa110\sb110\fs24
+Avant de comprendre les scripts, il faut comprendre le probleme scientifique. VisEauOise n'est pas seulement un projet informatique. C'est un projet d'analyse environnementale. Les scripts n'ont de sens que parce qu'ils essaient de representer des phenomenes physiques, chimiques, biologiques et territoriaux reels.\par
+\par
+\b 2.1 Qu'est-ce que la qualite des eaux de surface\b0\par
+La qualite des eaux de surface designe l'etat physico-chimique de rivieres, ruisseaux, canaux ou plans d'eau. Cette qualite n'est pas une notion abstraite. Elle reflete la pression agricole, urbaine, industrielle, hydrologique et climatique exercee sur le milieu. Une eau de bonne qualite ne signifie pas seulement une eau propre au sens courant ; cela signifie qu'elle reste compatible avec le fonctionnement ecologique du milieu et avec certains usages humains.\par
+\par
+\b 2.2 Pourquoi le territoire de Beauvais\b0\par
+Le projet est centre sur Beauvais et son environnement hydrographique proche. Ce choix permet de travailler sur un territoire lisible, suffisamment riche en stations pour etre interessant, mais assez restreint pour garder une cohesion geographique. En pratique, cela facilite aussi la restitution dans un dashboard territorial, ce qui est beaucoup plus utile qu'un projet sans ancrage spatial clair.\par
+\par
+\b 2.3 Pourquoi les parametres suivis sont importants\b0\par
+Les familles de parametres ne racontent pas toutes la meme chose. Un professionnel doit savoir ce que signifie chaque famille :\par
+- Nitrates, ammonium, orthophosphates, phosphore total, azote Kjeldahl : ils renseignent sur les apports nutritifs, les pollutions diffuses agricoles, les effluents et les desequilibres biogeochimiques.\par
+- Oxygene dissous, saturation en oxygene, DBO5, DCO : ils permettent de lire la charge organique et la capacite du milieu a soutenir la vie aquatique.\par
+- pH, conductivite, temperature de l'eau, chlorures, sulfates : ils informent sur la mineralisation, les conditions physico-chimiques et parfois sur des pressions anthropiques.\par
+- MES et turbidite : elles renseignent sur les particules en suspension, le ruissellement, l'erosion, les crues ou certains rejets.\par
+- Metaux lourds comme le plomb, le cadmium, le chrome ou le mercure : ils traduisent des risques ecotoxicologiques forts, meme a faible concentration.\par
+- Pesticides comme l'atrazine, le glyphosate, l'AMPA ou le diuron : ils sont lies aux usages agricoles et urbains et presentent des dynamiques temporelles et territoriales complexes.\par
+\par
+\b 2.4 Pourquoi la meteo est indispensable\b0\par
+Dans l'eau, les concentrations ne dependent pas seulement des emissions. Elles dependent aussi du contexte hydro-climatique. Une pluie forte peut diluer certains composes mais aussi augmenter les transferts par ruissellement. Une periode seche peut concentrer certaines valeurs. La temperature influence aussi des processus biologiques, chimiques et hydrologiques. Sans meteo, une prediction de qualite d'eau reste partiellement aveugle.\par
+\par
+\b 2.5 Pourquoi le SIG est indispensable\b0\par
+Deux stations peuvent avoir des chroniques ressemblantes mais etre placees dans des contextes completement differents. Une station entouree de cultures, de pente et de sols particuliers n'a pas le meme regime de pression qu'une station en zone plus boisee ou urbanisee. Le contexte spatial agit comme une memoire structurelle du territoire. Il explique des differences durables entre stations.\par
+\par
+\b 2.6 Pourquoi la prediction est difficile\b0\par
+Predire la qualite de l'eau est difficile pour plusieurs raisons :\par
+- Les series sont irregulieres.\par
+- Les mesures peuvent etre rares pour certains parametres.\par
+- Les mecanismes causaux sont multiples et non lineaires.\par
+- La vraie meteo future n'est pas connue.\par
+- Les stations ne se ressemblent pas toutes.\par
+- Certaines observations peuvent etre aberrantes, manquees ou tres bruitees.\par
+\par
+Un professionnel doit donc toujours raisonner avec prudence. Une prediction n'est pas une certitude. C'est une estimation conditionnelle produite par un systeme de modelisation.\par
+\par
+\pard\sa220\sb180\fs32\b 3. Architecture du projet et logique du pipeline\b0\par
+\pard\sa110\sb110\fs24
+Un debutant voit souvent un dossier avec beaucoup de scripts et se demande dans quel ordre les lire. Un professionnel, lui, reconstruit mentalement la chaine de causalite du projet. Voici cette chaine.\par
+\par
+\b 3.1 Arborescence logique du projet\b0\par
+- \f1 C:\\VisEauOise\\scripts\f0 : scripts Python et PowerShell.\par
+- \f1 C:\\VisEauOise\\data\\raw\f0 : donnees brutes ou semi-brutes.\par
+- \f1 C:\\VisEauOise\\data\\processed\f0 : donnees consolidees et sorties modeles.\par
+- \f1 C:\\VisEauOise\\dashboard\f0 : application web statique.\par
+- \f1 C:\\VisEauOise\\docs\f0 : documentation.\par
+\par
+\b 3.2 Les grands objets de donnees a connaitre absolument\b0\par
+- \f1 stations_beauvaisis.csv\f0 : liste des stations retenues dans le territoire.\par
+- \f1 analyses_beauvaisis.csv\f0 : collecte brute principale depuis Hub'Eau.\par
+- \f1 ades_eaux_souterraines.csv\f0 : complement souterrain depuis ADES.\par
+- \f1 analyses_slim.csv\f0 : version compacte, nettoyee et dedoublonnee des analyses.\par
+- \f1 meteo_stations.csv\f0 : meteo historique reprojetee sur les stations.\par
+- \f1 master_table.csv\f0 : table d'apprentissage et de restitution principale.\par
+- \f1 stations_context.csv\f0 : contexte spatial SIG par station.\par
+- \f1 predictions.json\f0 : sortie finale du moteur de prediction pour le dashboard.\par
+\par
+\b 3.3 Ordre reel du pipeline\b0\par
+L'ordre de numerotation des scripts ne raconte pas toujours l'ordre reel d'execution. L'ordre reel est :\par
+1. \f1 01_recuperer_stations.py\f0\par
+2. \f1 02_recuperer_analyses.py\f0\par
+3. \f1 05_compresser_analyses_v2.py\f0\par
+4. \f1 03_recuperer_meteo.py\f0\par
+5. \f1 04_construire_master.py\f0\par
+6. \f1 04b_corriger_master.py\f0\par
+7. \f1 07_contexte_sig.py\f0\par
+8. \f1 04c_integrer_sig_master.py\f0\par
+9. \f1 06_predictions_ml.py\f0\par
+10. Dashboard web\par
+\par
+\b 3.4 Pourquoi cet ordre est logique\b0\par
+- On doit connaitre les stations avant de parler du territoire.\par
+- On doit collecter les analyses avant de les compresser.\par
+- On doit obtenir \f1 analyses_slim.csv\f0 avant de recuperer la meteo, car le script meteo s'appuie sur les stations presentes dans ce fichier.\par
+- On doit avoir analyses, stations et meteo avant de construire le master.\par
+- On corrige ensuite le master pour boucher les trous residuels.\par
+- Le contexte SIG est calcule apres, puis reintegre au master.\par
+- Les predictions n'arrivent qu'a la fin, car elles dependent de tout ce qui precede.\par
+\par
+\b 3.5 Lecture professionnelle du pipeline\b0\par
+On peut voir VisEauOise comme un systeme en cinq couches :\par
+- Couche 1 : acquisition exogene. On va chercher l'information dehors, via Hub'Eau, ADES, Open-Meteo et ArcGIS.\par
+- Couche 2 : normalisation. On transforme des sources heterogenes en tables coherentes.\par
+- Couche 3 : fusion. On construit une representation unifiee par station, date et parametre.\par
+- Couche 4 : modelisation. On compare plusieurs modeles pour chaque probleme local.\par
+- Couche 5 : restitution. On transforme les resultats en produit exploitable dans le dashboard.\par
+\par
+\b 3.6 Ce qu'un professionnel surveille a chaque etape\b0\par
+- Couverture spatiale : combien de stations reelles et combien exploitables.\par
+- Couverture temporelle : date min, date max, densite des mesures.\par
+- Couverture meteo : part des lignes avec meteo connue ou imputee.\par
+- Cohesion des identifiants : code_station et code_parametre bien normalises.\par
+- Duplicats : meme station, meme date, meme parametre.\par
+- Valeurs aberrantes : extremes improbables ou erreurs de saisie.\par
+- Taux de variables SIG renseignees.\par
+- Performance et stabilite des modeles.\par
+\par
+\b 3.7 Comment memoriser le projet facilement\b0\par
+Si tu veux retenir le projet rapidement, pense-le en une phrase :\par
+VisEauOise prend des stations, recupere des analyses, leur ajoute de la meteo et du contexte spatial, construit une table maitre, puis essaie plusieurs modeles pour predire l'evolution de la qualite de l'eau station par station et parametre par parametre.\par
+\par
+\page
+
+\pard\sa220\sb180\fs32\b 4. Lecture professionnelle de chaque script Python\b0\par
+\pard\sa110\sb110\fs24
+Cette section est le coeur de la montee en competence. Pour chaque script, l'objectif n'est pas seulement de decrire ce qu'il fait, mais de te donner le regard d'un developpeur ou data scientist capable de l'expliquer, de l'executer, de l'auditer et de l'ameliorer.\par
+\par
+\b 4.1 - 01_recuperer_stations.py\b0\par
+\par
+\b Mission du script\b0\par
+Ce script cree le territoire de travail. Il interroge l'API Hub'Eau autour de Beauvais pour recuperer la liste des stations de qualite des rivieres dans un rayon defini.\par
+\par
+\b Pourquoi il existe\b0\par
+Aucun pipeline territorial ne doit commencer par des fichiers de mesures sans savoir d'abord quelles stations font partie du perimetre d'etude. Ce script fixe ce perimetre.\par
+\par
+\b Entree logique\b0\par
+- Un centre geographique : Beauvais.\par
+- Un rayon : 40 km.\par
+- Une API : Hub'Eau.\par
+\par
+\b Sortie logique\b0\par
+- \f1 data\\raw\\stations_beauvaisis.csv\f0\par
+\par
+\b Lecture ligne par ligne utile\b0\par
+- \f1 import requests\f0 : la brique reseau. Sans elle, pas d'appel API.\par
+- \f1 import pandas as pd\f0 : la brique tabulaire. Sans elle, la reponse JSON reste une liste difficile a manipuler proprement.\par
+- \f1 url\f0 : l'endpoint de reference des stations de qualite de rivieres.\par
+- \f1 params\f0 : le contrat de requete. Latitude, longitude et distance fixent le territoire ; \f1 size\f0 et \f1 page\f0 fixent la pagination.\par
+- \f1 requests.get(...)\f0 : l'appel effectif a l'API.\par
+- \f1 raise_for_status()\f0 : bonne pratique defensive. Le script echoue explicitement si le serveur repond mal.\par
+- \f1 response.json()\f0 : transformation d'une charge JSON en dictionnaire Python.\par
+- \f1 pd.DataFrame(stations)\f0 : passage du monde JSON au monde data frame.\par
+- \f1 colonnes_utiles\f0 : reduction du schema a ce qui sera vraiment exploite dans la suite.\par
+- \f1 to_csv(...)\f0 : persistence de la definition territoriale sur disque.\par
+\par
+\b Ce qu'un professionnel retient\b0\par
+Ce script n'est pas complexe algorithmquement, mais il est fondateur conceptuellement. Quand il est mal pense, tout le reste herite d'un territoire flou, partiel ou incoherent.\par
+\par
+\b Risques classiques\b0\par
+- Rayon trop grand : le projet perd sa coherence territoriale.\par
+- Rayon trop petit : on perd des stations pertinentes.\par
+- Changement de schema API : certaines colonnes peuvent disparaitre ou changer de nom.\par
+\par
+\b 4.2 - 02_recuperer_analyses.py\b0\par
+\par
+\b Mission du script\b0\par
+Telecharger les mesures analytiques historiques d'eaux de surface et un complement souterrain, avec un systeme de reprise robuste.\par
+\par
+\b Pourquoi ce script est strategique\b0\par
+C'est le point d'entree principal de la matiere premiere scientifique. Toute la valeur predictive du projet depend de la qualite de ce qui est collecte ici.\par
+\par
+\b Configuration a comprendre absolument\b0\par
+- \f1 BASE_DIR\f0, \f1 RAW_DIR\f0 : racine et dossier de travail brut.\par
+- \f1 SORTIE\f0 : fichier principal des analyses de surface.\par
+- \f1 SORTIE_ADES\f0 : fichier complementaire pour les nappes.\par
+- \f1 PROGRESSION\f0 : journal de reprise.\par
+- \f1 PARAMS_CIBLES\f0 : dictionnaire central liant code parametre et nom lisible.\par
+- \f1 ANNEES\f0, \f1 DEPARTEMENTS\f0 : maillage spatio-temporel de collecte.\par
+\par
+\b Fonction charger_progression\b0\par
+Cette fonction lit le fichier de progression et reconstruit un ensemble de cles deja traitees. Pourquoi est-ce essentiel ? Parce qu'un telechargement long doit etre repris proprement sans retelecharger ce qui existe deja. La fonction verifie aussi le schema de ce journal. Un professionnel voit ici une logique de tolerance au changement de version.\par
+\par
+\b Fonction telecharger_combinaison\b0\par
+C'est l'unite atomique du telechargement : un departement, un parametre, une annee. Cette fonction gere :\par
+- La pagination.\par
+- Les codes de retour 200 et 206.\par
+- Le cas 204 sans contenu.\par
+- Le cas 429 de limitation de debit.\par
+- Les erreurs reseau.\par
+\par
+Sa vraie valeur est architecturale : elle isole la logique reseau et rend l'orchestration principale beaucoup plus lisible.\par
+\par
+\b Fonction sauvegarder_donnees\b0\par
+Elle prend le lot recu, le transforme en DataFrame et l'ajoute au CSV global. Le fait d'ecrire en append montre une vraie logique de production : on n'attend pas la fin de l'ensemble du telechargement pour sauver.\par
+\par
+\b Fonction enregistrer_progression\b0\par
+Elle ecrit une ligne minimale qui prouve qu'une combinaison a ete traitee. Cette logique peut sembler modeste, mais elle est la cle de la resilience du script.\par
+\par
+\b Fonction telecharger_hubeau\b0\par
+Cette fonction pilote la collecte principale. Elle boucle sur toutes les combinaisons et appelle les fonctions precedentes. D'un point de vue metier, elle construit l'historique analytique du territoire. D'un point de vue logiciel, elle se comporte comme un orchestrateur de batch.\par
+\par
+\b Fonction telecharger_ades\b0\par
+Elle recupere quelques parametres sur les nappes souterraines. Meme si ce bloc n'est pas au centre de la prediction actuelle, il enrichit la comprehension du contexte hydrique du territoire.\par
+\par
+\b Fonction resume\b0\par
+Elle fait un audit final du volume collecte. Ce resume est important, car un fichier telecharge n'est pas automatiquement un fichier valide. Il faut encore verifier nombre de lignes, stations, parametres et taille.\par
+\par
+\b Ce qu'un professionnel retient\b0\par
+Ce script est un pipeline ETL d'acquisition. Il doit etre juge sur quatre criteres : exhaustivite, robustesse, reprise et tracabilite.\par
+\par
+\b 4.3 - 05_compresser_analyses.py\b0\par
+\par
+\b Statut du script\b0\par
+Ce script correspond a une ancienne version de la compression. Il est utile pour comprendre l'evolution du projet, mais la version a utiliser en pratique est \f1 05_compresser_analyses_v2.py\f0.\par
+\par
+\b Ce qu'il fait\b0\par
+Il lit un gros fichier \f1 analyses_enrichies.csv\f0 par morceaux, conserve seulement les colonnes utiles, convertit les resultats en numerique, supprime les valeurs non exploitables et ecrit une version allegee.\par
+\par
+\b Ce qu'il t'apprend malgre tout\b0\par
+- Lire un CSV volumineux par chunks.\par
+- Reduire un schema a l'essentiel.\par
+- Filtrer les resultats non numeriques.\par
+- Ecrire de facon incrementale.\par
+\par
+\b Lecture professionnelle\b0\par
+Ce script montre la premiere maturation du projet vers une logique de performance. Avant de modeliser, on doit maitriser la taille et la qualite des donnees.\par
+\par
+\b 4.4 - 05_compresser_analyses_v2.py\b0\par
+\par
+\b Pourquoi cette version est celle qu'il faut retenir\b0\par
+Le projet reel n'evolue jamais de facon parfaitement propre. Les sources changent, les fichiers disponibles aussi. Cette version assume cette realite. Elle sait consolider plusieurs fichiers potentiels, harmoniser les colonnes et produire un \f1 analyses_slim.csv\f0 propre.\par
+\par
+\b Variables centrales\b0\par
+- \f1 FICHIERS_ENTREE\f0 : liste des fichiers possibles a compresser.\par
+- \f1 SORTIE\f0 : fichier compact final.\par
+- \f1 COLS_UTILES\f0 : schema cible du dataset slim.\par
+\par
+\b Logique du script\b0\par
+1. Supprimer l'ancienne sortie si elle existe pour repartir proprement.\par
+2. Detecter les fichiers d'entree disponibles.\par
+3. Lire chaque fichier par morceaux.\par
+4. Ne garder que les colonnes utiles presentes.\par
+5. Ajouter les colonnes absentes comme valeurs manquantes pour harmoniser le schema.\par
+6. Convertir les dates et les resultats dans les bons types.\par
+7. Standardiser les identifiants.\par
+8. Ecrire progressivement la sortie.\par
+9. Relire la sortie et dedoublonner par station, date et parametre.\par
+\par
+\b Ce que cela signifie scientifiquement\b0\par
+Quand on dedoublonne une observation, on evite de surponderer artificiellement un meme evenement analytique. Sans cette etape, un modele pourrait "croire" qu'une mesure repetee plusieurs fois est une evidence statistique plus forte qu'elle ne l'est reellement.\par
+\par
+\b Pourquoi l'harmonisation de schema est importante\b0\par
+Un professionnel ne suppose pas que tous les fichiers ont exactement les memes colonnes. Il construit un schema cible, puis force les sources a s'y conformer. C'est une competence cle de la data engineering.\par
+\par
+\b 4.5 - 03_recuperer_meteo.py\b0\par
+\par
+\b Mission du script\b0\par
+Recuperer la meteo historique associee aux stations d'analyse via Open-Meteo, avec un systeme de cache et de reprise.\par
+\par
+\b Pourquoi ce script depend de \f1 analyses_slim.csv\f0\b0\par
+Le script n'invente pas de stations meteo. Il part des stations deja observees dans les analyses et reconstruit des zones geographiques a telecharger. Cela veut dire qu'il ne faut pas le lancer avant d'avoir produit \f1 analyses_slim.csv\f0.\par
+\par
+\b Variables de configuration importantes\b0\par
+- \f1 ANALYSES_SLIM\f0 : source des stations a couvrir.\par
+- \f1 SORTIE\f0 : fichier final \f1 meteo_stations.csv\f0.\par
+- \f1 PROGRESSION\f0 : journal des zones deja traitees.\par
+- \f1 CACHE_ZONES\f0 : cache intermediaire par zone arrondie.\par
+- \f1 DATE_DEBUT\f0, \f1 DATE_FIN\f0 : periode demandee a Open-Meteo.\par
+\par
+\b Fonction reset_fichiers\b0\par
+Cette fonction intervient quand l'etat des fichiers devient incoherent, par exemple un journal de progression sans cache correspondant. Son role n'est pas destructif par principe ; il est de proteger la validite du pipeline.\par
+\par
+\b Fonction charger_progression\b0\par
+Elle reconstruit la liste des zones deja telechargees. Conceptuellement, cela transforme le script en processus resumable.\par
+\par
+\b Fonction cache_compatible\b0\par
+C'est une fonction tres importante pedagogiquement. Elle montre qu'un cache ne vaut pas seulement parce qu'il existe. Il doit encore couvrir la bonne periode. C'est une distinction typiquement professionnelle entre presence d'un artefact et validite d'un artefact.\par
+\par
+\b Fonction append_cache\b0\par
+Ajoute les donnees d'une zone au cache au fur et a mesure. Cela diminue le risque de perte en cas de plantage.\par
+\par
+\b Fonction append_progression\b0\par
+Marque une zone comme terminee. Ce couplage cache plus progression constitue le coeur de la logique de reprise.\par
+\par
+\b Ce que fait le corps principal du script\b0\par
+- Lire les stations depuis \f1 analyses_slim.csv\f0.\par
+- Convertir latitude et longitude en numerique.\par
+- Arrondir les coordonnees pour construire des zones mutualisees.\par
+- Boucler sur les zones non encore faites.\par
+- Interroger Open-Meteo.\par
+- Construire un DataFrame journalier par zone avec pluie et temperatures.\par
+- Ecrire le cache.\par
+- Reprojeter le cache par zones sur les stations d'origine.\par
+- Sauver le resultat final \f1 meteo_stations.csv\f0.\par
+\par
+\b Pourquoi l'arrondi geographique est intelligent\b0\par
+Si deux stations sont tres proches, il est souvent inutile de redemander la meteo deux fois. L'arrondi au dixieme de degre mutualise le telechargement tout en gardant une precision suffisante pour ce type d'usage.\par
+\par
+\b Point de vigilance\b0\par
+La periode meteo actuellement configuree n'est pas identique a toute la profondeur historique des analyses. Un professionnel doit donc surveiller la couverture meteo effective dans le master et savoir expliquer les zones imputees.\par
+\par
+\b 4.6 - 04_construire_master.py\b0\par
+\par
+\b Mission du script\b0\par
+Construire la table maitre du projet. C'est le script qui transforme un ensemble de fichiers partiels en un objet analytique central, \f1 master_table.csv\f0.\par
+\par
+\b Pourquoi le master est le centre du projet\b0\par
+Une fois le master cree, on dispose enfin d'une observation unifiee par station, date et parametre, enrichie de metadonnees territoriales et meteorologiques. Sans master, pas de prediction propre.\par
+\par
+\b Fonction clean_code\b0\par
+Elle normalise les identifiants station. Beaucoup de bugs silencieux de fusion viennent d'identifiants differents seulement par des zeros en tete, des espaces ou des formats texte. Cette petite fonction evite un grand nombre d'erreurs aval.\par
+\par
+\b Bloc 1 - chargement des trois grandes sources\b0\par
+Le script charge :\par
+- \f1 stations_beauvaisis.csv\f0 pour le cadre territorial.\par
+- \f1 meteo_stations.csv\f0 pour les covariables exogenes.\par
+- \f1 analyses_slim.csv\f0 pour la matiere analytique.\par
+\par
+\b Bloc 2 - nettoyage des analyses\b0\par
+Ce bloc convertit les types, elimine les dates invalides, convertit les resultats en numerique et filtre les parametres d'interet. Ensuite, il agrege les doublons station plus date plus parametre par la mediane.\par
+\par
+\b Pourquoi la mediane est utilisee\b0\par
+La mediane est plus robuste que la moyenne face a des valeurs extremement elevees ou a des repetitions anormales. Dans un contexte de qualite de l'eau, c'est un choix prudent lorsque l'on cherche une valeur representative d'un evenement analytique potentiellement duplique.\par
+\par
+\b Bloc 3 - enrichissement stationnel\b0\par
+Le script reintegre latitude, longitude, libelle station, commune, departement et cours d'eau. Il utilise pour cela les stations et aussi, si necessaire, des informations supplementaires relues depuis \f1 analyses_slim.csv\f0.\par
+\par
+\b Bloc 4 - jointure meteo\b0\par
+La meteo est d'abord jointe strictement sur station et date. Ensuite, pour les lignes manquantes, le script cherche une station meteo proche. Cette double strategie est importante : on privilege l'exact, puis on bascule sur l'approche approximative spatialement la plus plausible.\par
+\par
+\b Bloc 5 - variables temporelles\b0\par
+Le script derive annee, mois et saison. Ces colonnes servent a la fois au diagnostic descriptif et a la preparation implicite de futures variables d'apprentissage.\par
+\par
+\b Ce qu'un professionnel retient\b0\par
+Le master n'est pas un simple merge. C'est une representation analytique du systeme observe. Lorsqu'il est bien construit, la suite du projet devient lisible et verifiable. Lorsqu'il est mal construit, toute la chaine predictive est affaiblie.\par
+\par
+\b 4.7 - 04b_corriger_master.py\b0\par
+\par
+\b Mission du script\b0\par
+Reprendre \f1 master_table.csv\f0 et corriger ses trous residuels, principalement sur les informations de station et sur les variables meteo.\par
+\par
+\b Pourquoi une passe de correction se justifie\b0\par
+Dans les pipelines reels, la premiere fusion n'est presque jamais parfaite. Il est donc sain d'assumer une etape de post-correction plutot que de pretendre que tout a ete resolu d'un coup.\par
+\par
+\b Correction des informations stationnelles\b0\par
+Le script relit \f1 analyses_slim.csv\f0 pour reconstruire une reference stationnelle par \f1 code_station\f0. Ensuite il remplit \f1 libelle_commune\f0, \f1 libelle_departement\f0 et \f1 nom_cours_eau\f0 lorsqu'ils manquent dans le master.\par
+\par
+\b Correction des donnees meteo\b0\par
+Le script calcule une climatologie mensuelle par station et utilise cette climatologie pour remplir les trous restants. Cette logique est bien plus defendable qu'un remplissage global unique, car elle preserve la structure saisonniere locale.\par
+\par
+\b Competence cle a retenir\b0\par
+Un professionnel ne confond pas correction et bricolage. Ici, la correction est methodique, explicite, reproductible et scientifiquement justifiable.\par
+\par
+\b 4.8 - 07_contexte_sig.py\b0\par
+\par
+\b Mission du script\b0\par
+Calculer le contexte spatial des stations dans ArcGIS Pro, puis produire \f1 stations_context.csv\f0.\par
+\par
+\b Pourquoi cette couche est tres importante\b0\par
+Une prediction qui ne voit que l'historique temporel manque toute la dimension territoriale. Or les usages des sols, la pente et la geologie expliquent une partie durable des differences entre stations. Ce script ajoute cette memoire structurelle du paysage.\par
+\par
+\b Particularite operationnelle\b0\par
+Ce script s'execute dans ArcGIS Pro avec \f1 arcpy\f0. C'est le seul script Python du projet qui depend fortement d'un environnement SIG bureautique.\par
+\par
+\b Fonction load_checkpoint\b0\par
+Charge l'etat deja accompli. Son role est essentiel parce que les calculs SIG peuvent etre longs, sensibles a l'etat de la session ArcGIS et parfois interrompus.\par
+\par
+\b Fonction save_checkpoint\b0\par
+Sauvegarde cet etat sur disque. C'est la base de la reprise.\par
+\par
+\b Fonction step_done\b0\par
+Teste si une etape a deja ete terminee. Elle permet de rendre le script modulaire et rejouable.\par
+\par
+\b Fonction mark_done\b0\par
+Marque une etape terminee puis sauve le checkpoint.\par
+\par
+\b Fonction trouver_raster\b0\par
+Recherche une source raster soit localement, soit dans la carte ArcGIS ouverte. Cette double logique rend le script plus flexible et plus robuste.\par
+\par
+\b Fonction clipper_raster\b0\par
+Essaie plusieurs strategies de clipping ou d'export d'un raster sur l'emprise du projet. Cette fonction est pedagogiquement tres interessante : elle montre ce qu'est un code robuste dans un environnement reel. On ne suppose pas qu'une seule methode marchera toujours.\par
+\par
+\b Etape emprise\b0\par
+Le script calcule l'emprise spatiale du projet a partir des stations. Cette emprise borne les traitements et evite de manipuler inutilement des rasters beaucoup trop grands.\par
+\par
+\b Etape stations et buffers\b0\par
+Les stations sont converties en objets geographiques, reprojetees en Lambert-93 puis bufferisees a 500 metres. Le buffer represente ici le voisinage environnemental de la station.\par
+\par
+\b Etape occupation du sol\b0\par
+Le script utilise \f1 TabulateArea\f0 pour mesurer la proportion de chaque classe de couverture des sols dans chaque buffer. On obtient des variables comme \f1 pct_Cultures\f0, \f1 pct_Bati\f0 ou \f1 pct_Arbres\f0.\par
+\par
+\b Etape pente\b0\par
+A partir du DEM, le script calcule la pente puis la moyenne zonale de pente par station. Cette variable aide a representer la propension au ruissellement et aux transferts.\par
+\par
+\b Etape geologie\b0\par
+Le script associe une information geologique par station soit depuis un shapefile local, soit via un service WFS BRGM. Cette variable est plus structurelle encore que l'occupation du sol.\par
+\par
+\b Ce qu'un professionnel retient\b0\par
+Ce script fait le lien entre geographie et prediction. Il transforme l'espace en variables quantitatives. C'est souvent ce qui fait passer un projet de simple forecasting a un vrai systeme d'inference territoriale.\par
+\par
+\b 4.9 - 04c_integrer_sig_master.py\b0\par
+\par
+\b Mission du script\b0\par
+Prendre \f1 stations_context.csv\f0 et l'integrer au \f1 master_table.csv\f0 pour rendre les variables SIG disponibles au moteur de prediction.\par
+\par
+\b Fonction clean_code\b0\par
+Toujours la meme mission : standardiser les identifiants station avant merge. Cette repetition dans plusieurs scripts n'est pas un hasard. Elle montre a quel point la qualite des cles de jointure est un enjeu transversal.\par
+\par
+\b Ce que fait le script\b0\par
+- Charger le master.\par
+- Charger le contexte SIG.\par
+- Supprimer d'eventuelles anciennes colonnes SIG.\par
+- Fusionner les nouvelles colonnes.\par
+- Diagnostiquer le taux de remplissage.\par
+- Encoder la geologie en dummies pour les modeles.\par
+- Sauver le master enrichi.\par
+\par
+\b Pourquoi encoder la geologie\b0\par
+Un modele ne sait pas exploiter directement un texte geologique brut. Il faut le transformer en variables numeriques. Le choix ici est pragmatique : garder les formations les plus frequentes et regrouper le reste dans une modalite Autre.\par
+\par
+\b 4.10 - fusionner_meteo.py\b0\par
+\par
+\b Mission du script\b0\par
+Fusionner un fichier meteo principal avec un complement, dedoublonner et reconstituer un \f1 meteo_stations.csv\f0 propre.\par
+\par
+\b Pourquoi ce script est utile\b0\par
+Dans un projet vivant, on telecharge parfois un complement de donnees sans vouloir tout recalculer. Ce script est un outil d'assemblage rapide, tres utile en maintenance.\par
+\par
+\b 4.11 - test_dept.py\b0\par
+\par
+\b Mission du script\b0\par
+Tester rapidement la disponibilite de donnees Hub'Eau sur plusieurs departements sans lancer tout le pipeline.\par
+\par
+\b Valeur pedagogique\b0\par
+Il montre comment faire un diagnostic rapide d'API : envoyer une requete minimale, lire le champ \f1 count\f0 et comparer les resultats.\par
+\par
+\page
+
+\pard\sa220\sb180\fs32\b 4.12 - 06_predictions_ml.py\b0\par
+\pard\sa110\sb110\fs24
+C'est le script le plus important a comprendre apres le master. C'est aussi celui qui effraie le plus les debutants, parce qu'il contient beaucoup de fonctions, plusieurs bibliotheques et plusieurs familles de modeles. La bonne nouvelle est qu'il devient tres lisible des qu'on le decompose en couches logiques.\par
+\par
+\b 4.12.1 Vision d'ensemble du script\b0\par
+Le script lit \f1 master_table.csv\f0, prepare des series par station et par parametre, construit des features, lance plusieurs modeles concurrents, compare leurs erreurs, choisit le meilleur modele localement, puis exporte un JSON riche pour le dashboard.\par
+\par
+\b 4.12.2 Les couches du script\b0\par
+- Couche A : configuration, logging et dependances.\par
+- Couche B : interpretation metier des parametres via les seuils de qualite.\par
+- Couche C : chargement du master, de la meteo et mapping spatial station plus meteo.\par
+- Couche D : fonctions utilitaires de preparation et d'evaluation.\par
+- Couche E : modeles de prediction.\par
+- Couche F : traitement complet d'une station.\par
+- Couche G : orchestration parallele et export final.\par
+\par
+\b 4.12.3 Configuration et dependances optionnelles\b0\par
+Le script tente d'importer plusieurs bibliotheques facultatives. Cette strategie est professionnelle pour une raison simple : elle permet au pipeline de rester partiellement operationnel meme si tout l'ecosysteme scientifique n'est pas installe.\par
+\par
+Par exemple :\par
+- Si \f1 statsmodels\f0 manque, \f1 SARIMA\f0 est desactive.\par
+- Si \f1 lightgbm\f0 manque, LightGBM est desactive.\par
+- Si \f1 neuralforecast\f0 manque, N-BEATS est desactive.\par
+- Si \f1 statsforecast\f0 manque, Theta est desactive.\par
+\par
+Un debutant voit des imports optionnels. Un professionnel y voit une strategie de degradation propre.\par
+\par
+\b 4.12.4 Fonction score_qualite\b0\par
+Cette fonction traduit une valeur numerique en classe de qualite. Elle s'appuie sur le dictionnaire \f1 SEUILS\f0 et sur la liste \f1 CLASSES\f0.\par
+\par
+Pourquoi est-elle importante ? Parce qu'un projet de prediction environnementale ne doit pas se contenter de produire des chiffres. Il doit aussi permettre une lecture interpretable. Une concentration predite prend du sens dans le dashboard quand on peut dire qu'elle correspond a une qualite excellente, bonne, moyenne, mauvaise ou critique.\par
+\par
+La fonction gere trois grands cas :\par
+- Les parametres standards ou plus faible est meilleur.\par
+- Les parametres inverses comme l'oxygene dissous ou plus eleve est meilleur.\par
+- Le cas particulier du pH, qui a une logique en plage optimale.\par
+\par
+\b 4.12.5 Chargement des donnees et mapping station plus meteo\b0\par
+Le script charge le master, nettoie \f1 date_prelevement\f0 et \f1 resultat\f0, puis charge la meteo brute. Ensuite il construit un mapping entre station d'analyse et station meteo la plus proche.\par
+\par
+C'est un point tres important. Le script ne suppose pas que la station d'analyse et la station meteo soient la meme entite. Il reconstruit une proximite spatiale. Si \f1 scipy\f0 et \f1 KDTree\f0 sont disponibles, il utilise une recherche voisine plus performante. Sinon il degrade sur une distance euclidienne simple.\par
+\par
+\b 4.12.6 Fonction build_climatologie\b0\par
+Elle calcule une moyenne mensuelle de plusieurs variables meteo pour une station meteo donnee. Cette climatologie sert de proxy des covariables futures.\par
+\par
+Un debutant doit retenir l'idee suivante : quand le futur n'est pas observe, on ne met pas des nombres au hasard. On cherche un substitut rationnel. Ici, ce substitut est l'attente saisonniere moyenne.\par
+\par
+\b 4.12.7 Fonction clip_outliers\b0\par
+Elle applique un clipping fonde sur l'IQR. Cela ne supprime pas les valeurs, cela les borne. C'est souvent une meilleure strategie que l'exclusion pure lorsqu'on veut stabiliser des modeles sur petites series sans perdre completement l'information.\par
+\par
+\b 4.12.8 Fonction ts_cv_mae\b0\par
+Cette fonction est cruciale pour la rigueur scientifique. Elle evalue un modele par validation croisee temporelle via \f1 TimeSeriesSplit\f0. Le message pedagogique a retenir est simple : en series temporelles, on ne melange jamais passe et futur au hasard.\par
+\par
+\b 4.12.9 Fonction confiance_from_mae\b0\par
+Elle convertit une erreur numerique en niveau qualitatif de confiance. C'est une passerelle entre la statistique interne du modele et la communication utilisateur.\par
+\par
+\b 4.12.10 Fonction build_features_vectorise\b0\par
+C'est l'une des fonctions les plus importantes du script. Elle transforme une serie de mesures en matrice de features exploitable par des modeles supervises.\par
+\par
+Elle cree notamment :\par
+- Des variables calendaires : mois, annee, trimestre.\par
+- Une representation cyclique de la saisonnalite : sinus et cosinus du mois.\par
+- Une tendance explicite : \f1 trend\f0.\par
+- Des retards : \f1 lag1\f0, \f1 lag2\f0, \f1 lag3\f0.\par
+- Une moyenne glissante : \f1 roll3\f0.\par
+- Des variables meteo : pluie, pluie cumulee sur 7 jours, temperature.\par
+- Des variables SIG : occupation du sol, pente, geologie encodee.\par
+\par
+Le point essentiel est le mot \i vectorise\i0. Le code travaille par colonnes et non ligne par ligne. C'est un gain majeur en performance et en lisibilite.\par
+\par
+\b 4.12.11 Fonction bootstrap_uncertainty\b0\par
+Cette fonction estime une incertitude empirique sur les predictions futures. Elle re-entraine plusieurs fois le modele sur des echantillons bootstrap du jeu d'apprentissage puis mesure la dispersion moyenne des predictions.\par
+\par
+Ce qu'un debutant doit comprendre ici est fondamental : une prediction n'a pas seulement une valeur, elle a aussi une stabilite. Si un modele donne presque la meme courbe quelles que soient les variations raisonnables de l'echantillon, il inspire plus confiance qu'un modele tres instable.\par
+\par
+\b 4.12.12 Fonction _prepare_xy\b0\par
+Elle prepare la matrice \f1 X\f0, le vecteur \f1 y\f0 et la liste des features actives. Elle decide aussi quelles features meteo ou SIG sont suffisamment renseignees pour etre conservees.\par
+\par
+Cette fonction est pedagogiquement importante parce qu'elle montre une idee cle de la pratique professionnelle : on ne jette pas automatiquement toutes les colonnes dans le modele. On selectionne celles qui sont a la fois disponibles et suffisamment denses.\par
+\par
+\b 4.12.13 Fonction _future_feat_row\b0\par
+Elle construit la ligne de features pour une date future. C'est la brique qui rend possible la prediction recursive. A chaque pas de temps futur, il faut recreer un contexte complet : saison, tendance, lags, climatologie meteo, variables spatiales.\par
+\par
+\b 4.12.14 Fonction run_prophet\b0\par
+Elle entraine Prophet sur la serie brute date plus resultat, genere un futur et produit des intervalles. Ensuite elle tente une validation croisee calendaire ; si cette validation n'est pas possible, elle bascule sur un split 80 plus 20 temporel.\par
+\par
+Pourquoi Prophet est utile ici ? Parce qu'il capte bien des structures de tendance et de saisonnalite de maniere interpretable. Il est souvent tres utile comme modele structurel de reference.\par
+\par
+\b 4.12.15 Fonction _rolling_predict\b0\par
+Cette fonction est le moteur commun a LightGBM et Random Forest. Elle :\par
+- Evalue le modele en validation temporelle.\par
+- Entraine le modele sur tout l'historique disponible.\par
+- Construit les lignes futures une a une.\par
+- Reinjecte les predictions precedentes comme nouveaux lags.\par
+- Calcule une incertitude bootstrap.\par
+\par
+Cette fonction est un tres bon exemple de mutualisation de logique : la structure de prevision recursive est la meme pour plusieurs familles de modeles.\par
+\par
+\b 4.12.16 Fonction run_lightgbm\b0\par
+Cette fonction instancie un \f1 LGBMRegressor\f0 puis reutilise \f1 _rolling_predict\f0. Elle laisse explicitement les NaN meteo au modele, car LightGBM sait les gerer.\par
+\par
+C'est une vraie decision de specialiste : plutot que d'imputer de force toutes les valeurs manquantes, on exploite la capacite native du modele a traiter ce type de cas.\par
+\par
+\b 4.12.17 Fonction run_random_forest\b0\par
+Elle construit un \f1 RandomForestRegressor\f0 puis appelle \f1 _rolling_predict\f0. Ici, contrairement a LightGBM, on prefere une preparation avec imputation climatologique active.\par
+\par
+Le contraste entre les deux fonctions est pedagogiquement tres riche : selon le modele, la meilleure strategie de preparation des donnees n'est pas la meme.\par
+\par
+\b 4.12.18 Fonction run_nbeats\b0\par
+Elle applique N-BEATS seulement si la serie est assez longue. Le code limite volontairement \f1 max_steps\f0 pour reduire le risque d'overfitting.\par
+\par
+Un debutant doit retenir qu'un reseau profond n'est pas automatiquement meilleur. Il peut etre tres puissant, mais il est aussi plus gourmand en signal et plus fragile sur petites series.\par
+\par
+\b 4.12.19 Fonction run_theta\b0\par
+Elle applique la methode Theta via \f1 statsforecast\f0. Cette fonction est importante car elle apporte une famille de modele tres differente : simple, robuste et souvent bonne sur courtes chroniques.\par
+\par
+\b 4.12.20 Fonction run_sarima\b0\par
+Elle ajuste un modele SARIMA avec ordre adapte a la longueur de la serie, calcule une erreur par split temporel puis genere un intervalle de confiance a 80 pourcent.\par
+\par
+Cette fonction montre une autre competence professionnelle : adapter la complexite d'un modele a la quantite d'information disponible.\par
+\par
+\b 4.12.21 Fonction traiter_station\b0\par
+C'est la fonction la plus importante du script. Elle prend une station et fait tout le travail local :\par
+- Extraire les mesures de la station.\par
+- Recuperer les metadonnees stationnelles.\par
+- Associer une station meteo et construire une climatologie.\par
+- Boucler sur chaque parametre cible.\par
+- Construire l'historique mensuel pour le dashboard.\par
+- Construire les features.\par
+- Lancer tous les modeles disponibles.\par
+- Garder seulement ceux dont l'erreur est valide.\par
+- Choisir le meilleur modele par MAE minimale.\par
+- Ajouter les classes de qualite aux predictions.\par
+- Conserver aussi les predictions de tous les modeles pour le dashboard.\par
+- Renvoyer un dictionnaire complet pour cette station.\par
+\par
+Un professionnel lit cette fonction comme une pipeline locale de competition de modeles.\par
+\par
+\b 4.12.22 Fonction _sauvegarder_checkpoint\b0\par
+Elle ecrit un JSON intermediaire. Dans un script de prediction potentiellement long, c'est une garantie de robustesse operationnelle.\par
+\par
+\b 4.12.23 Boucle principale du script\b0\par
+La boucle principale parcourt toutes les stations, soit en parallele via \f1 joblib\f0, soit en sequentiel si l'environnement ne permet pas le parallele. Le script produit ensuite \f1 predictions.json\f0 et un fichier de log.\par
+\par
+\b Ce qu'un professionnel retient de tout le script\b0\par
+Le moteur de prediction n'est pas un simple modele. C'est une architecture de comparaison, de validation, de selection et de restitution. Son vrai produit n'est pas seulement une courbe future ; c'est une prediction contextualisee, justifiable et consultable.\par
+\par
+\page
+
+\pard\sa220\sb180\fs32\b 5. Theorie avancee des modeles de prediction\b0\par
+\pard\sa110\sb110\fs24
+Cette section est ecrite pour t'aider a parler du projet a un niveau plus academique ou plus senior. L'objectif n'est pas de reciter des mots compliques, mais de comprendre les hypotheses implicites derriere chaque famille de modele.\par
+\par
+\b 5.1 Nature exacte du probleme statistique\b0\par
+VisEauOise n'est ni un simple probleme de regression tabulaire, ni une simple serie temporelle pure. C'est un probleme hybride ou l'on cherche a predire une variable continue, observee dans le temps, pour plusieurs unites spatiales heterogenes, en tenant compte de variables exogenes et de structure territoriale.\par
+\par
+On peut donc le decrire comme un probleme de forecasting multiseries local, avec covariables exogenes et heterogeneite inter-stations. Cette formulation est deja un marqueur de maturite scientifique.\par
+\par
+\b 5.2 Pourquoi plusieurs modeles et non un seul\b0\par
+Parce qu'il existe une incertitude de specification. On ne sait pas a priori si la meilleure representation d'une station pour un parametre donne est :\par
+- Additive et interpretable.\par
+- Autoregressive classique.\par
+- Non lineaire tabulaire.\par
+- Profonde et representationnelle.\par
+\par
+Plutot que de fixer ideologiquement une seule famille, le projet laisse les modeles concourir et choisit celui qui generalise le mieux localement.\par
+\par
+\b 5.3 Prophet\b0\par
+Prophet peut etre compris comme un modele additif de tendance plus saisonnalite plus bruit. Son interet principal est l'interpretabilite et la relative robustesse sur des series datees mais pas toujours parfaitement regulieres.\par
+\par
+Dans VisEauOise, Prophet joue souvent le role d'un modele structurel lisible. Il est particulierement utile quand une dynamique saisonniere simple et une tendance globale existent.\par
+\par
+\b 5.4 SARIMA\b0\par
+SARIMA modelise explicitement les dependances autoregressives, les composantes de moyenne mobile, les differenciations et la saisonnalite. C'est une famille de modeles statistiquement classique mais toujours tres pertinente.\par
+\par
+Son avantage majeur ici est la discipline qu'il impose : on formalise la dependance temporelle plutot que de la laisser seulement emerger implicitement d'un modele plus flexible.\par
+\par
+\b 5.5 LightGBM\b0\par
+LightGBM est un gradient boosting sur arbres. Son interet vient de sa capacite a apprendre rapidement des interactions non lineaires entre lags, saison, meteo et contexte spatial. C'est souvent un excellent compromis entre puissance predictive, vitesse et tolerance aux valeurs manquantes.\par
+\par
+\b 5.6 Random Forest\b0\par
+Random Forest est souvent moins agressif que le boosting mais tres robuste. Il sert ici de repere solide et de modele d'ensemble a variance reduite.\par
+\par
+\b 5.7 N-BEATS\b0\par
+N-BEATS est un modele profond de serie temporelle qui apprend des representations internes du signal via des blocs fully connected. Son interet dans le projet est de proposer une alternative representationnelle a des modeles plus explicitement structures.\par
+\par
+\b 5.8 Theta\b0\par
+La methode Theta est celebre pour sa robustesse sur des series courtes et relativement lisses. Elle apporte une famille de prevision legerement differente, souvent sous-estimee mais tres precieuse comme baseline forte.\par
+\par
+\b 5.9 Pourquoi la MAE est un bon critere ici\b0\par
+La MAE est interpretable dans les unites physiques du parametre, plus robuste que la RMSE a quelques erreurs tres extremes et plus lisible a expliquer a des utilisateurs non statisticiens.\par
+\par
+\b 5.10 Pourquoi la validation doit etre temporelle\b0\par
+En prediction temporelle, toute fuite d'information du futur vers le passe rend l'evaluation trompeuse. Une validation aleatoire serait methodologiquement fausse. Le script utilise au contraire des splits respectant la causalite temporelle.\par
+\par
+\b 5.11 Ce que mesure reellement l'incertitude bootstrap\b0\par
+Le bootstrap ne mesure pas toute l'incertitude du monde reel. Il mesure une partie de l'instabilite du modele face au re-echantillonnage du jeu d'apprentissage. C'est surtout une approximation de l'incertitude epistemique du modele, pas une quantification exhaustive du risque predictif.\par
+\par
+\b 5.12 Le role de la climatologie future\b0\par
+Comme la meteo future n'est pas observee, le projet utilise une climatologie mensuelle. D'un point de vue theorique, cela revient a remplacer la covariable future inconnue par une attente conditionnelle par mois. C'est une hypothese forte, mais rationnelle et explicable.\par
+\par
+\b 5.13 Le role des variables SIG\b0\par
+Les variables SIG servent d'effets structurels de station. Elles aident le modele a apprendre qu'une station ne se resume pas a sa seule histoire temporelle. Elles injectent une memoire du bassin versant local et des usages du territoire.\par
+\par
+\b 5.14 Limites scientifiques a connaitre sans les cacher\b0\par
+- Les chroniques sont parfois courtes ou irregulieres.\par
+- Le futur meteorologique est approxime et non connu.\par
+- Les pics rares sont difficiles a predire.\par
+- L'incertitude n'est pas totalement quantifiee.\par
+- Les mesures elles-memes peuvent contenir du bruit analytique ou du manque.\par
+\par
+\b 5.15 Ce qui donne une vraie valeur academique au projet\b0\par
+Le projet combine de la data engineering environnementale, de la modelisation spatio-temporelle, des covariables exogenes, une comparaison multi-modeles, une validation temporelle et une restitution interpretable. C'est cette articulation complete qui lui donne une vraie solidite.\par
+\par
+\page
+
+\pard\sa220\sb180\fs32\b 6. Exploitation, verification, debogage et bonnes pratiques\b0\par
+\pard\sa110\sb110\fs24
+Une personne devient professionnelle sur un projet quand elle sait non seulement lire la theorie, mais aussi exploiter le systeme, verifier les sorties et diagnostiquer les erreurs.\par
+\par
+\b 6.1 Ce qu'il faut verifier apres chaque grande etape\b0\par
+Apres \f1 01_recuperer_stations.py\f0 :\par
+- Le fichier des stations existe.\par
+- Les colonnes latitude et longitude sont presentes.\par
+- Le nombre de stations semble plausible.\par
+\par
+Apres \f1 02_recuperer_analyses.py\f0 :\par
+- Le fichier \f1 analyses_beauvaisis.csv\f0 existe.\par
+- Le nombre de lignes est important et non nul.\par
+- Les colonnes analytiques attendues sont presentes.\par
+- Le journal de progression est coherent.\par
+\par
+Apres \f1 05_compresser_analyses_v2.py\f0 :\par
+- \f1 analyses_slim.csv\f0 existe.\par
+- Les types date et resultat sont propres.\par
+- Les doublons ont disparu.\par
+\par
+Apres \f1 03_recuperer_meteo.py\f0 :\par
+- \f1 meteo_stations.csv\f0 existe.\par
+- Les dates couvrent bien la periode attendue.\par
+- Les colonnes meteo sont remplies sur un volume significatif.\par
+\par
+Apres \f1 04_construire_master.py\f0 et \f1 04b_corriger_master.py\f0 :\par
+- \f1 master_table.csv\f0 existe.\par
+- Les colonnes stationnelles et meteo sont bien alimentees.\par
+- La periode du master est coherent avec les analyses.\par
+\par
+Apres \f1 07_contexte_sig.py\f0 et \f1 04c_integrer_sig_master.py\f0 :\par
+- \f1 stations_context.csv\f0 existe.\par
+- Les colonnes \f1 pct_\f0, \f1 pente_moy_deg\f0 ou \f1 geol_\f0 sont presentes dans le master.\par
+\par
+Apres \f1 06_predictions_ml.py\f0 :\par
+- \f1 predictions.json\f0 existe.\par
+- Le JSON contient des stations, des parametres, des historiques et des predictions.\par
+- Les modeles ont une MAE renseignee.\par
+\par
+\b 6.2 Symptomes et interpretation rapide des problemes\b0\par
+- Peu de stations dans le dashboard : verifier \f1 stations_beauvaisis.csv\f0, \f1 master_table.csv\f0 et \f1 predictions.json\f0.\par
+- Beaucoup de trous meteo : verifier la periode et le mapping dans \f1 03_recuperer_meteo.py\f0 et \f1 04_construire_master.py\f0.\par
+- Master tres petit : verifier le filtrage des parametres et les conversions de type.\par
+- Pas de variables SIG dans les predictions : verifier \f1 07_contexte_sig.py\f0 puis \f1 04c_integrer_sig_master.py\f0.\par
+- Pas de predictions pour certains parametres : verifier le nombre minimal de mesures et la disponibilite des modeles.\par
+\par
+\b 6.3 Comment raisonner quand une prediction semble etrange\b0\par
+Toujours raisonner dans cet ordre :\par
+1. La donnee source est-elle correcte ?\par
+2. La jointure station, date, parametre est-elle correcte ?\par
+3. La serie est-elle suffisante pour apprendre ?\par
+4. La meteo ou les variables SIG sont-elles presentes ?\par
+5. Le meilleur modele a-t-il une MAE acceptable ?\par
+6. La prediction etrange est-elle un bug, ou simplement une consequence plausible des donnees ?\par
+\par
+\b 6.4 Comment relancer le dashboard web\b0\par
+Depuis le terminal, a la racine du projet, on peut lancer :\par
+\f1 powershell -ExecutionPolicy Bypass -File .\\scripts\\serve_dashboard.ps1 -Port 8000\f0\par
+\par
+Puis ouvrir :\par
+\f1 http://localhost:8000/dashboard/index.html\f0\par
+\par
+Le point important est qu'il faut servir le projet en HTTP. Ouvrir le fichier HTML directement dans l'explorateur peut casser les requetes \f1 fetch\f0 vers les CSV et JSON.\par
+\par
+\b 6.5 Reflexes de pro a adopter\b0\par
+- Toujours regarder les fichiers de sortie, pas seulement la console.\par
+- Toujours verifier les dates min et max.\par
+- Toujours verifier les taux de valeurs manquantes.\par
+- Toujours comparer le nombre de stations entre les etapes.\par
+- Toujours journaliser ce qu'on modifie dans le pipeline.\par
+- Toujours distinguer erreur logicielle, erreur de donnees et limite scientifique.\par
+\par
+\page
+
+\pard\sa220\sb180\fs32\b 7. Parcours recommande pour devenir autonome sur le projet\b0\par
+\pard\sa110\sb110\fs24
+Voici une progression realiste pour passer de debutant a personne fiable sur VisEauOise.\par
+\par
+\b Niveau 1 - Comprendre la chaine globale\b0\par
+Objectif : savoir raconter le projet en cinq minutes.\par
+A faire :\par
+- Lire les sections 2 et 3 de ce guide.\par
+- Ouvrir les principaux fichiers de sortie.\par
+- Comprendre la difference entre raw, processed, dashboard et docs.\par
+\par
+\b Niveau 2 - Comprendre les scripts de donnees\b0\par
+Objectif : savoir relancer le pipeline et expliquer chaque fichier produit.\par
+A faire :\par
+- Lire 01, 02, 05 v2, 03, 04 et 04b.\par
+- Refaire sur papier la circulation des fichiers.\par
+- Verifier quels scripts lisent quels fichiers.\par
+\par
+\b Niveau 3 - Comprendre le contexte spatial\b0\par
+Objectif : savoir expliquer pourquoi le SIG change la qualite des predictions.\par
+A faire :\par
+- Lire 07 puis 04c.\par
+- Identifier les variables SIG presentes dans le master.\par
+- Comprendre comment elles deviennent des features.\par
+\par
+\b Niveau 4 - Comprendre la prediction\b0\par
+Objectif : savoir expliquer pourquoi un modele est choisi et comment il est evalue.\par
+A faire :\par
+- Lire en detail la section 4.12 et la section 5.\par
+- Comprendre la difference entre feature engineering, entrainement, validation et selection de modele.\par
+- Comprendre le role de la MAE, de la climatologie et de l'incertitude bootstrap.\par
+\par
+\b Niveau 5 - Etre capable d'ameliorer le projet\b0\par
+Objectif : proposer des ameliorations credibles.\par
+Exemples :\par
+- Etendre la meteo a une plage historique plus longue.\par
+- Ajouter de nouveaux parametres.\par
+- Comparer d'autres modeles.\par
+- Mieux quantifier l'incertitude.\par
+- Enrichir la documentation metier et la restitution dashboard.\par
+\par
+\b Conclusion\b0\par
+Si tu maitrises vraiment ce document, tu ne seras plus seulement capable de lancer le projet. Tu seras capable de l'expliquer, de le verifier, de le maintenir et de l'ameliorer. C'est cela qui fait la difference entre utiliser un pipeline et en etre responsable.\par
+\par
+\b Emplacement du guide\b0\par
+\f1 C:\\VisEauOise\\docs\\VisEauOise_Guide_Formation_Professionnel.rtf\f0\par
+\par
+}

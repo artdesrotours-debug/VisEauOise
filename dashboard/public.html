@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisEauOise — Qualité de l'eau</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Palette "Eau vive" — teal profond + aqua + vert naturel (alignee avec analyse.html) */
+  --blue-deep: #0E4D64;
+  --aqua:      #4FC3F7;
+  --aqua-lt:   #B3E5FC;
+  --c-excellent: #52B788;
+  --c-bon:       #4FC3F7;
+  --c-moyen:     #F4A261;
+  --c-mauvais:   #E76F51;
+  --c-critique:  #9B5DE5;
+  --text1: #0F2A34;
+  --text2: #4A6573;
+  --text3: #8DA5AF;
+  --bg:    #FAFAF7;
+  --card:  #FFFFFF;
+  --border:rgba(14,77,100,0.10);
+  --nav-h: 58px;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans:  'Inter', system-ui, sans-serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html,body {
+  height:100%; font-family:var(--font-sans);
+  background:var(--bg); color:var(--text1); -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 10% 5%, rgba(79,195,247,0.08), transparent 45%),
+    radial-gradient(circle at 90% 80%, rgba(14,77,100,0.05), transparent 45%);
+  background-attachment: fixed;
+}
+
+/* ── NAV ── */
+nav {
+  height:var(--nav-h); background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 20px; gap:12px;
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+}
+.nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-icon {
+  width:34px; height:34px; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, var(--aqua), var(--blue-deep) 75%);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1rem; box-shadow:0 2px 10px rgba(14,77,100,0.28), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.nav-brand {
+  font-family: var(--font-serif);
+  font-size:1.15rem; font-weight:600; color:var(--blue-deep);
+  letter-spacing:-0.02em; font-style:italic;
+}
+.nav-sep { width:1px; height:20px; background:var(--border); }
+.nav-page { font-size:0.82rem; color:var(--text2); font-weight:500; }
+.nav-space { flex:1; }
+.nav-btn {
+  padding:6px 16px; border-radius:20px; font-size:0.75rem; font-weight:600;
+  background:var(--blue-deep); color:white; text-decoration:none;
+  box-shadow:0 2px 8px rgba(14,77,100,0.28); transition:opacity .15s, transform .15s;
+}
+.nav-btn:hover { opacity:.88; transform:translateY(-1px); }
+
+/* ── LAYOUT ── */
+.layout {
+  display:flex; height:100vh; padding-top:var(--nav-h);
+  overflow:hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width:340px; flex-shrink:0;
+  background:var(--card);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+
+/* ── ECHELLE GRAND PUBLIC (la pièce maîtresse) ── */
+.echelle-bloc {
+  padding:16px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.echelle-titre {
+  font-size:0.7rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.1em; color:var(--text3); margin-bottom:10px;
+}
+.echelle-bar {
+  display:flex; height:10px; border-radius:6px; overflow:hidden;
+  margin-bottom:10px; gap:2px;
+}
+.echelle-seg { flex:1; transition:transform .2s; }
+.echelle-seg:hover { transform:scaleY(1.4); }
+
+.echelle-niveaux {
+  display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+}
+.niv {
+  background:rgba(0,0,0,0.03); border-radius:10px;
+  padding:8px 6px; text-align:center; cursor:default;
+  border:1.5px solid transparent; transition:all .18s;
+}
+.niv:hover { border-color:var(--c); transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,0.08); }
+.niv-dot { width:10px; height:10px; border-radius:50%; margin:0 auto 5px; background:var(--c); }
+.niv-label { font-size:0.62rem; font-weight:700; color:var(--c); letter-spacing:0.02em; }
+.niv-emoji { font-size:1.1rem; margin-bottom:2px; }
+.niv-desc { font-size:0.58rem; color:var(--text3); line-height:1.4; margin-top:3px; }
+
+/* ── PARAM PILLS ── */
+.param-zone { padding:12px 16px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.param-titre { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:8px; }
+.pills { display:flex; flex-wrap:wrap; gap:5px; }
+.pill {
+  padding:4px 11px; border-radius:20px;
+  font-size:0.7rem; font-weight:600; cursor:pointer;
+  background:rgba(0,0,0,0.04); color:var(--text2);
+  border:1px solid transparent; transition:all .15s;
+}
+.pill:hover { background:rgba(14,77,100,.09); color:#0E4D64; }
+.pill.on { background:#0E4D64; color:white; box-shadow:0 2px 8px rgba(14,77,100,.3); }
+
+/* ── LISTE STATIONS ── */
+.search-wrap { padding:10px 12px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.search-inp {
+  width:100%; padding:8px 12px; border-radius:10px;
+  border:1px solid var(--border); background:rgba(0,0,0,0.03);
+  font-size:0.78rem; font-family:inherit; color:var(--text1);
+  outline:none; transition:border .15s;
+}
+.search-inp:focus { border-color:#0E4D64; background:white; }
+.search-inp::placeholder { color:var(--text3); }
+
+.stations-list {
+  flex:1; overflow-y:auto; padding:8px;
+  scrollbar-width:thin; scrollbar-color:rgba(0,0,0,0.1) transparent;
+}
+.stations-list::-webkit-scrollbar { width:4px; }
+.stations-list::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:4px; }
+
+.st-item {
+  padding:12px; border-radius:12px; cursor:pointer;
+  margin-bottom:3px; transition:background .15s; position:relative;
+  border:1px solid transparent;
+}
+.st-item:hover { background:rgba(0,0,0,0.03); }
+.st-item.on { background:rgba(14,77,100,.07); border-color:rgba(14,77,100,.15); }
+.st-item.on::before {
+  content:''; position:absolute; left:0; top:10px; bottom:10px;
+  width:3px; background:#0E4D64; border-radius:2px;
+}
+.st-name { font-size:0.82rem; font-weight:600; margin-bottom:2px; }
+.st-sub  { font-size:0.68rem; color:var(--text3); margin-bottom:8px; }
+.st-bar  { height:5px; background:rgba(0,0,0,0.05); border-radius:3px; overflow:hidden; margin-bottom:5px; }
+.st-fill { height:100%; border-radius:3px; transition:width .4s cubic-bezier(.22,1,.36,1); }
+.st-row  { display:flex; justify-content:space-between; align-items:center; }
+.st-val  { font-size:0.7rem; font-weight:500; color:var(--text2); }
+.st-badge { font-size:0.62rem; font-weight:700; padding:2px 8px; border-radius:20px; }
+.st-nodata { font-size:0.7rem; color:var(--text3); font-style:italic; }
+
+/* ── MAP ── */
+#map { flex:1; }
+.leaflet-control-attribution { font-size:9px !important; }
+
+/* ── PANEL DÉTAIL ── */
+.panel {
+  position:fixed; top:var(--nav-h); right:0; bottom:0;
+  width:380px; background:var(--card);
+  border-left:1px solid var(--border);
+  box-shadow:-6px 0 30px rgba(0,0,0,0.07);
+  display:flex; flex-direction:column; z-index:800;
+  transform:translateX(100%);
+  transition:transform .38s cubic-bezier(.32,.72,0,1);
+  overflow:hidden;
+}
+.panel.open { transform:translateX(0); }
+
+.panel-head {
+  padding:20px 20px 16px;
+  background:linear-gradient(145deg,#0E4D64,#13708A);
+  color:white; flex-shrink:0; position:relative;
+}
+.panel-close {
+  position:absolute; top:14px; right:14px;
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+  color:white; font-size:0.8rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .15s;
+}
+.panel-close:hover { background:rgba(255,255,255,.35); }
+.panel-name {
+  font-family: var(--font-serif);
+  font-size:1.2rem; font-weight:600; letter-spacing:-.02em;
+  padding-right:36px; line-height:1.3;
+}
+.panel-sub  { font-size:0.76rem; opacity:.75; margin-top:3px; }
+
+/* Score global grand public */
+.score-global {
+  margin:14px;
+  border-radius:16px; overflow:hidden;
+  border:1px solid var(--border);
+}
+.score-top {
+  padding:14px 16px;
+  display:flex; align-items:center; gap:14px;
+}
+.score-cercle {
+  width:64px; height:64px; border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  flex-shrink:0; border:3px solid var(--c);
+}
+.score-num  {
+  font-family: var(--font-serif);
+  font-size:1.9rem; font-weight:600; color:var(--c); line-height:1;
+  letter-spacing:-0.03em;
+}
+.score-sur  { font-size:0.6rem; color:var(--text3); }
+.score-info .score-label {
+  font-family: var(--font-serif);
+  font-size:1.15rem; font-weight:600; color:var(--c); letter-spacing:-0.01em;
+}
+.score-info .score-texte { font-size:0.75rem; color:var(--text2); line-height:1.5; margin-top:3px; }
+.score-bar-wrap { padding:0 16px 14px; }
+.score-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+.score-5-seg {
+  height:8px; border-radius:4px; background:rgba(0,0,0,0.07); transition:background .3s;
+}
+.score-5-seg.fill { background:var(--c); }
+
+/* Explication grand public */
+.explication {
+  margin:0 14px 10px;
+  padding:12px 14px; border-radius:12px;
+  background:rgba(14,77,100,.05); border:1px solid rgba(14,77,100,.1);
+}
+.expl-q    { font-size:0.72rem; font-weight:700; color:#0E4D64; margin-bottom:4px; }
+.expl-text { font-size:0.72rem; color:var(--text2); line-height:1.6; }
+
+/* Météo */
+.meteo-card {
+  margin:0 14px 10px;
+  background:linear-gradient(145deg,#0E4D64,#1A6B85);
+  border-radius:14px; padding:14px; color:white;
+}
+.meteo-titre { font-size:0.62rem; text-transform:uppercase; letter-spacing:.1em; opacity:.6; margin-bottom:10px; }
+.meteo-now  { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.meteo-temp { font-size:2.2rem; font-weight:800; letter-spacing:-.04em; }
+.meteo-det  { font-size:0.76rem; opacity:.85; line-height:1.7; }
+.meteo-7j   {
+  display:grid; grid-template-columns:repeat(7,1fr); gap:3px;
+  border-top:1px solid rgba(255,255,255,.12); padding-top:10px;
+}
+.mj-day { text-align:center; }
+.mj-d   { font-size:0.56rem; opacity:.55; letter-spacing:.04em; text-transform:uppercase; margin-bottom:2px; font-weight:600; }
+.mj-e   { font-size:.85rem; }
+.mj-t   { font-size:.68rem; font-weight:700; }
+.mj-p   { font-size:.55rem; opacity:.55; }
+
+/* Params détail */
+.params-section { padding:0 14px 14px; display:flex; flex-direction:column; gap:8px; }
+.param-row {
+  padding:12px 14px; border-radius:12px;
+  background:rgba(0,0,0,.025); border:1px solid var(--border);
+  transition:background .15s;
+}
+.param-row:hover { background:rgba(0,0,0,.04); }
+.pr-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2px; }
+.pr-name { font-size:0.68rem; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.07em; }
+.pr-date { font-size:0.62rem; color:var(--text3); }
+.pr-val-row { display:flex; align-items:baseline; gap:4px; margin-bottom:8px; }
+.pr-val  { font-size:1.3rem; font-weight:800; letter-spacing:-.03em; }
+.pr-unit { font-size:0.72rem; color:var(--text3); }
+.pr-track { height:5px; background:rgba(0,0,0,.06); border-radius:3px; margin-bottom:8px; overflow:hidden; }
+.pr-fill  { height:100%; border-radius:3px; transition:width .5s cubic-bezier(.22,1,.36,1); }
+.pr-footer { display:flex; justify-content:space-between; align-items:center; }
+.pr-badge  { font-size:0.63rem; font-weight:700; padding:2px 9px; border-radius:20px; }
+/* Explication courte par paramètre */
+.pr-expl { font-size:0.67rem; color:var(--text3); line-height:1.5; margin-top:6px; font-style:italic; }
+
+.panel-body { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(0,0,0,.1) transparent; }
+.panel-body::-webkit-scrollbar { width:4px; }
+.panel-body::-webkit-scrollbar-thumb { background:rgba(0,0,0,.1); border-radius:4px; }
+
+.loader { padding:30px; text-align:center; color:var(--text3); font-size:.8rem; }
+
+/* Animation entrée */
+@keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.anim { animation:slideIn .3s ease both; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-icon">💧</div>
+    <span class="nav-brand">VisEauOise</span>
+  </a>
+  <div class="nav-sep"></div>
+  <span class="nav-page">Qualité de l'eau</span>
+  <div class="nav-space"></div>
+  <a href="analyse.html" class="nav-btn">📊 Analyse scientifique</a>
+  <a href="methodologie.html" class="nav-btn" style="background:#5E5CE6">🔬 Méthodo</a>
+</nav>
+
+<div class="layout">
+  <div class="sidebar">
+
+    <!-- ÉCHELLE GRAND PUBLIC -->
+    <div class="echelle-bloc">
+      <div class="echelle-titre">🔍 Comment lire la qualité ?</div>
+      <div class="echelle-bar">
+        <div class="echelle-seg" style="background:var(--c-excellent)" title="Excellente"></div>
+        <div class="echelle-seg" style="background:var(--c-bon)"       title="Bonne"></div>
+        <div class="echelle-seg" style="background:var(--c-moyen)"     title="Moyenne"></div>
+        <div class="echelle-seg" style="background:var(--c-mauvais)"   title="Mauvaise"></div>
+        <div class="echelle-seg" style="background:var(--c-critique)"  title="Critique"></div>
+      </div>
+      <div class="echelle-niveaux">
+        <div class="niv" style="--c:var(--c-excellent)" title="Eau très propre, idéale pour la vie aquatique">
+          <div class="niv-emoji">🐟</div>
+          <div class="niv-dot"></div>
+          <div class="niv-label">Excellente</div>
+          <div class="niv-desc">Eau très propre, vie aquatique riche</div>
+        </div>
+        <div class="niv" style="--c:var(--c-bon)" title="Eau de bonne qualité">
+          <div class="niv-emoji">✅</div>
+          <div class="niv-dot"></div>
+          <div class="niv-label">Bonne</div>
+          <div class="niv-desc">Légèrement impactée, reste favorable</div>
+        </div>
+        <div class="niv" style="--c:var(--c-moyen)" title="Eau de qualité moyenne">
+          <div class="niv-emoji">⚠️</div>
+          <div class="niv-dot"></div>
+          <div class="niv-label">Moyenne</div>
+          <div class="niv-desc">Pression notable sur le milieu</div>
+        </div>
+        <div class="niv" style="--c:var(--c-mauvais)" title="Eau de mauvaise qualité">
+          <div class="niv-emoji">🔴</div>
+          <div class="niv-dot"></div>
+          <div class="niv-label">Mauvaise</div>
+          <div class="niv-desc">Milieu dégradé, faune en danger</div>
+        </div>
+        <div class="niv" style="--c:var(--c-critique)" title="Eau critique, très polluée">
+          <div class="niv-emoji">☠️</div>
+          <div class="niv-dot"></div>
+          <div class="niv-label">Critique</div>
+          <div class="niv-desc">Très dégradée, urgence écologique</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARAMÈTRES -->
+    <div class="param-zone">
+      <div class="param-titre">Afficher sur la carte</div>
+      <div class="pills" id="pills"></div>
+    </div>
+
+    <!-- RECHERCHE -->
+    <div class="search-wrap">
+      <input class="search-inp" id="searchInp" type="text" placeholder="🔍 Rechercher une station…" oninput="filterList()">
+    </div>
+
+    <!-- LISTE -->
+    <div class="stations-list" id="stList"><div class="loader">Chargement…</div></div>
+  </div>
+
+  <div id="map"></div>
+</div>
+
+<!-- PANEL DÉTAIL -->
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-name" id="pName">—</div>
+    <div class="panel-sub"  id="pSub">—</div>
+  </div>
+  <div class="panel-body" id="pBody"><div class="loader">Sélectionnez une station</div></div>
+</div>
+
+<script>
+// ── CONFIG (chargée depuis dashboard/config.json) ────────────────
+let PARAMS = [], SEUILS = {}, QUAL_CFG = {};
+const PCT_BAR = { Excellente:100, Bonne:75, Moyenne:50, Mauvaise:28, Critique:10 };
+const JOURS = ['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
+
+async function loadConfig() {
+  const response = await fetch('./config.json', {cache: 'no-store'});
+  if (!response.ok) throw new Error('config.json introuvable — lancer scripts/08_export_dashboard_config.py');
+  const cfg = await response.json();
+
+  Object.entries(cfg.classes.items).forEach(([classe, item]) => {
+    QUAL_CFG[classe] = {
+      color: item.couleur_legacy || item.couleur,
+      score: item.score,
+      pct: item.pct,
+      emoji: item.emoji,
+      texte: item.texte,
+    };
+  });
+
+  PARAMS = cfg.indicateurs_cles_public.map(label => {
+    const p = cfg.parametres[label];
+    return { k: label, l: p.label_court, abbr: p.abbr, u: p.unite, desc: p.desc_courte };
+  });
+
+  PARAMS.forEach(p => {
+    SEUILS[p.k] = cfg.parametres[p.k].seuils.steps.map(s => ({ max: s.max, c: s.classe }));
+  });
+}
+
+function getQ(param, val) {
+  if (val == null || isNaN(val)) return null;
+  const s = SEUILS[param]; if (!s) return null;
+  for (const n of s) if (val <= n.max) return n.c;
+  return s[s.length-1].c;
+}
+function getC(classe) { return QUAL_CFG[classe]?.color || '#999'; }
+
+// ── ÉTAT ───────────────────────────────────────────────────────────
+let DATA = [], byStation = {}, map = null, markers = {};
+let activeParam = 'Nitrates', activeCode = null;
+let searchQ = '';
+
+// ── MAP ─────────────────────────────────────────────────────────────
+function initMap() {
+  map = L.map('map', { zoomControl:true }).setView([49.4, 2.5], 9);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution:'&copy; OpenStreetMap &copy; CARTO', subdomains:'abcd', maxZoom:19
+  }).addTo(map);
+}
+
+// ── DONNÉES ─────────────────────────────────────────────────────────
+function groupData() {
+  byStation = {};
+  DATA.forEach(r => {
+    const k = String(r.code_station);
+    if (!byStation[k]) byStation[k] = {
+      code:k, nom:r.libelle_station||k,
+      commune:r.libelle_commune||'', cours:r.nom_cours_eau||'',
+      lat:+r.latitude, lon:+r.longitude, rows:[]
+    };
+    byStation[k].rows.push(r);
+  });
+}
+
+function lastVal(st, param) {
+  const rows = st.rows.filter(r => r.label_param === param)
+    .sort((a,b) => b.date_prelevement.localeCompare(a.date_prelevement));
+  return rows.length ? { val:+rows[0].resultat, date:rows[0].date_prelevement } : null;
+}
+
+// Score global 0-10 : moyenne des pct de qualite (via classes_qualite) sur tous les params dispos.
+// Retourne {note, classe, n} ou null si rien a agreger.
+function scoreGlobal(st) {
+  const pcts = [];
+  PARAMS.forEach(p => {
+    const lv = lastVal(st, p.k);
+    if (!lv) return;
+    const q = getQ(p.k, lv.val);
+    if (q && QUAL_CFG[q]) pcts.push(QUAL_CFG[q].pct);
+  });
+  if (!pcts.length) return null;
+  const moyPct = pcts.reduce((a,b)=>a+b,0) / pcts.length;
+  const note = moyPct / 10;
+  let classe;
+  if (moyPct >= 87.5) classe = 'Excellente';
+  else if (moyPct >= 62.5) classe = 'Bonne';
+  else if (moyPct >= 39) classe = 'Moyenne';
+  else if (moyPct >= 19) classe = 'Mauvaise';
+  else classe = 'Critique';
+  return { note, classe, n: pcts.length };
+}
+
+// ── PILLS ────────────────────────────────────────────────────────────
+function buildPills() {
+  document.getElementById('pills').innerHTML = PARAMS.map(p =>
+    `<span class="pill${p.k===activeParam?' on':''}" onclick="setParam('${p.k}')">${p.abbr}</span>`
+  ).join('');
+}
+
+// ── MARKERS ──────────────────────────────────────────────────────────
+function buildMarkers() {
+  Object.values(markers).forEach(m => map.removeLayer(m));
+  markers = {};
+  Object.values(byStation).forEach(st => {
+    if (!st.lat || !st.lon || isNaN(st.lat)) return;
+    const lv = lastVal(st, activeParam);
+    const q  = lv ? getQ(activeParam, lv.val) : null;
+    const color = q ? getC(q) : '#AEAEB2';
+    const glob = scoreGlobal(st);
+    const note = glob ? Math.round(glob.note) : null;
+    const isActive = activeCode === st.code;
+    const size = isActive ? 30 : 24;
+    const fs = isActive ? 12 : 10;
+    const badge = note != null
+      ? `<span style="color:white;font-size:${fs}px;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.35);line-height:1">${note}</span>`
+      : `<span style="color:white;font-size:${fs-1}px;font-weight:800;opacity:.85">?</span>`;
+    const icon = L.divIcon({ className:'', iconSize:[size,size], iconAnchor:[size/2,size/2],
+      html:`<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};
+        border:2.5px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.25),0 0 0 ${isActive?3:0}px ${color}44;
+        display:flex;align-items:center;justify-content:center;transition:all .2s">${badge}</div>` });
+    markers[st.code] = L.marker([st.lat, st.lon], {icon}).addTo(map)
+      .on('click', () => selectStation(st.code));
+  });
+}
+
+// ── LISTE ────────────────────────────────────────────────────────────
+function filterList() {
+  searchQ = document.getElementById('searchInp').value.toLowerCase();
+  buildList();
+}
+
+function buildList() {
+  const pConf = PARAMS.find(p => p.k === activeParam) || {};
+  let items = Object.values(byStation).map(st => {
+    const lv = lastVal(st, activeParam);
+    const q  = lv ? getQ(activeParam, lv.val) : null;
+    return {...st, lv, q, pct: q ? PCT_BAR[q] : 0, color: q ? getC(q) : '#AEAEB2'};
+  }).sort((a,b) => (b.pct||0) - (a.pct||0));
+
+  if (searchQ) items = items.filter(st =>
+    (st.nom||'').toLowerCase().includes(searchQ) ||
+    (st.commune||'').toLowerCase().includes(searchQ) ||
+    (st.cours||'').toLowerCase().includes(searchQ)
+  );
+
+  const el = document.getElementById('stList');
+  if (!items.length) { el.innerHTML='<div class="loader">Aucune station trouvée</div>'; return; }
+
+  el.innerHTML = items.map(st => `
+    <div class="st-item${activeCode===st.code?' on':''}" onclick="selectStation('${st.code}')">
+      <div class="st-name">${st.nom}</div>
+      <div class="st-sub">${[st.commune,st.cours].filter(Boolean).join(' · ') || 'Station de surveillance'}</div>
+      ${st.lv ? `
+        <div class="st-bar"><div class="st-fill" style="width:${st.pct}%;background:${st.color}"></div></div>
+        <div class="st-row">
+          <span class="st-val">${st.lv.val} ${pConf.u||''}</span>
+          <span class="st-badge" style="background:${st.color}20;color:${st.color}">${st.q||'—'}</span>
+        </div>` :
+        '<div class="st-nodata">Pas de données pour ce paramètre</div>'
+      }
+    </div>`).join('');
+}
+
+// ── SÉLECTION STATION ────────────────────────────────────────────────
+const LS_KEY = 'viseauoise.activeStation';
+function persistStation(code) {
+  try { localStorage.setItem(LS_KEY, code); } catch (e) {}
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('station') !== code) {
+    url.searchParams.set('station', code);
+    history.replaceState(null, '', url);
+  }
+}
+function selectStation(code) {
+  activeCode = code;
+  const st = byStation[code]; if (!st) return;
+  persistStation(code);
+  buildList(); buildMarkers();
+  if (st.lat && st.lon) map.setView([st.lat, st.lon], 13, {animate:true, duration:0.6});
+
+  document.getElementById('pName').textContent = st.nom;
+  document.getElementById('pSub').textContent  = [st.commune, st.cours].filter(Boolean).join(' · ') || 'Station de surveillance';
+  document.getElementById('panel').classList.add('open');
+
+  // Calcul score global /10
+  const glob = scoreGlobal(st);
+  const qGlob = glob ? glob.classe : null;
+  const qCfg  = qGlob ? QUAL_CFG[qGlob] : null;
+  const note10 = glob ? glob.note : null;
+  const nbSegs = qCfg ? qCfg.score : 0;
+
+  // Score global grand public
+  let html = `<div class="score-global anim">
+    <div class="score-top" style="--c:${qCfg?.color||'#999'}">
+      <div class="score-cercle">
+        <div class="score-num">${note10 != null ? note10.toFixed(1) : '?'}</div>
+        <div class="score-sur">/10</div>
+      </div>
+      <div class="score-info">
+        <div class="score-label">${qGlob ? `${qCfg.emoji} ${qGlob}` : 'Données insuffisantes'}</div>
+        <div class="score-texte">${qCfg?.texte||'Cliquez sur un paramètre pour en savoir plus.'}</div>
+      </div>
+    </div>
+    <div class="score-bar-wrap" style="--c:${qCfg?.color||'#999'}">
+      <div class="score-5">
+        ${[1,2,3,4,5].map(i=>`<div class="score-5-seg${i<=nbSegs?' fill':''}"></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  // Explication simple
+  html += `<div class="explication anim">
+    <div class="expl-q">💡 Que signifie ce score ?</div>
+    <div class="expl-text">
+      Ce score résume la qualité de l'eau à cette station en combinant tous les paramètres mesurés.
+      <strong>10/10 = Excellente</strong> (eau très propre) → <strong>1/10 = Critique</strong> (très polluée).
+      Cliquez sur un paramètre ci-dessous pour comprendre chaque mesure.
+    </div>
+  </div>`;
+
+  // Lien vers analyse
+  html += `<div class="anim" style="display:flex;gap:8px;margin-bottom:12px">
+    <a href="analyse.html?station=${code}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;background:linear-gradient(135deg,#0E4D64,#4FC3F7);color:white;border-radius:12px;text-decoration:none;font-size:.82rem;font-weight:600">📊 Analyse detaillee</a>
+    <a href="analyse.html?station=${code}&tab=predictions" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;background:linear-gradient(135deg,#30D158,#34C759);color:white;border-radius:12px;text-decoration:none;font-size:.82rem;font-weight:600">🤖 Predictions IA</a>
+  </div>`;
+
+  // Météo
+  html += `<div class="meteo-card anim">
+    <div class="meteo-titre">🌤 Météo · Prévisions 7 jours</div>
+    <div id="meteoZone"><div style="font-size:.75rem;opacity:.55">Chargement…</div></div>
+  </div>`;
+
+  // Paramètres détaillés
+  html += `<div class="params-section anim">`;
+  PARAMS.forEach(pConf => {
+    const lv = lastVal(st, pConf.k); if (!lv) return;
+    const q  = getQ(pConf.k, lv.val);
+    const cfg = q ? QUAL_CFG[q] : null;
+    const pct = q ? PCT_BAR[q] : 0;
+    const color = cfg?.color || '#999';
+    html += `<div class="param-row">
+      <div class="pr-head">
+        <span class="pr-name">${pConf.l}</span>
+        <span class="pr-date">${String(lv.date).substring(0,10)}</span>
+      </div>
+      <div class="pr-val-row">
+        <span class="pr-val" style="color:${color}">${lv.val}</span>
+        <span class="pr-unit">${pConf.u}</span>
+      </div>
+      <div class="pr-track"><div class="pr-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="pr-footer">
+        <span class="pr-badge" style="background:${color}20;color:${color}">${q ? `${cfg.emoji} ${q}` : '—'}</span>
+      </div>
+      <div class="pr-expl">${pConf.desc}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('pBody').innerHTML = html;
+
+  // Charger météo
+  if (st.lat && st.lon && !isNaN(st.lat)) {
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lon}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,temperature_2m_mean&past_days=3&forecast_days=7&timezone=Europe%2FParis`)
+    .then(r=>r.json()).then(data=>{
+      const d=data.daily, dates=d.time, temps=d.temperature_2m_mean;
+      const tmx=d.temperature_2m_max, tmn=d.temperature_2m_min, prec=d.precipitation_sum;
+      const today=new Date().toISOString().substring(0,10);
+      const ti=dates.findIndex(x=>x===today);
+      const idx=ti>=0?ti:0;
+      const em=t=>t>22?'☀️':t>14?'🌤️':t>7?'🌥️':'❄️';
+      const el=document.getElementById('meteoZone'); if(!el)return;
+      el.innerHTML=`
+        <div class="meteo-now">
+          <div class="meteo-temp">${(temps[idx]??0).toFixed(1)}°C</div>
+          <div class="meteo-det">${(tmn[idx]??0).toFixed(0)}° — ${(tmx[idx]??0).toFixed(0)}°<br>💧 ${(prec[idx]??0).toFixed(1)} mm</div>
+        </div>
+        <div class="meteo-7j">${dates.map((dt,i)=>{
+          const d=new Date(dt+'T12:00:00'),isT=dt===today,isPast=dt<today;
+          return`<div class="mj-day" style="opacity:${isPast?.5:1}">
+            <div class="mj-d" style="${isT?'color:#5AC8FA;font-weight:700':''}">${isT?'AUJ':JOURS[d.getDay()]}</div>
+            <div class="mj-e">${em(temps[i]??0)}</div>
+            <div class="mj-t">${(temps[i]??0).toFixed(0)}°</div>
+            <div class="mj-p">${(prec[i]??0).toFixed(0)}mm</div>
+          </div>`;
+        }).join('')}</div>`;
+    }).catch(()=>{
+      const el=document.getElementById('meteoZone'); if(el) el.innerHTML='<div style="font-size:.72rem;opacity:.5">Météo indisponible</div>';
+    });
+  }
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  activeCode = null; buildList(); buildMarkers();
+}
+
+function setParam(p) {
+  activeParam = p; buildPills(); buildMarkers(); buildList();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+async function boot() {
+  try {
+    await loadConfig();
+  } catch (e) {
+    document.body.insertAdjacentHTML('afterbegin',
+      `<div style="padding:16px;background:#FF453A;color:white;font-family:system-ui">Erreur : ${e.message}</div>`);
+    return;
+  }
+  initMap(); buildPills();
+  function afterLoad() {
+    groupData();
+    buildMarkers();
+    buildList();
+    // Priorité : URL > localStorage. Sélectionne la station si elle existe.
+    const url = new URL(window.location.href);
+    let code = url.searchParams.get('station');
+    if (!code) { try { code = localStorage.getItem(LS_KEY); } catch (e) {} }
+    if (code && byStation[code]) selectStation(code);
+  }
+  Papa.parse('../data/processed/master_table.csv', {
+    download:true, header:true, skipEmptyLines:true,
+    complete(res) { DATA = res.data; afterLoad(); },
+    error() {
+      Papa.parse('master_table.csv', {
+        download:true, header:true, skipEmptyLines:true,
+        complete(res) { DATA = res.data; afterLoad(); }
+      });
+    }
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>

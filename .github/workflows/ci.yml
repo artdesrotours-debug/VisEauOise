@@ -1,0 +1,59 @@
+name: CI - VisEauOise
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-core.txt
+          pip install pytest ruff pyyaml
+
+      - name: Lint with ruff
+        run: ruff check scripts/ tests/ --select E,F,W --ignore E501
+
+      - name: Run unit tests
+        run: pytest tests/test_config.py tests/test_qualite.py -v
+
+  validate-config:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pyyaml
+        run: pip install pyyaml
+
+      - name: Validate config.yaml
+        run: python -c "import yaml; yaml.safe_load(open('config.yaml'))"
+
+      - name: Check all scripts have main guard
+        run: |
+          for f in scripts/0*.py; do
+            if ! grep -q 'if __name__' "$f"; then
+              echo "ERREUR: $f n'a pas de if __name__ guard"
+              exit 1
+            fi
+          done
+          echo "Tous les scripts ont un main guard"

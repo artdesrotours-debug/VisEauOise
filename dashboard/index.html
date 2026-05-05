@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisEauOise</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+ 
+:root {
+  --blue:   #0A84FF;
+  --cyan:   #32ADE6;
+  --green:  #30D158;
+  --teal:   #5AC8FA;
+  --indigo: #5E5CE6;
+  --text1:  #1D1D1F;
+  --text2:  #6E6E73;
+  --text3:  #AEAEB2;
+  --fill1:  rgba(255,255,255,0.92);
+  --fill2:  rgba(255,255,255,0.72);
+  --border: rgba(0,0,0,0.07);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.10), 0 24px 64px rgba(0,0,0,0.08);
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+}
+ 
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+ 
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: #FBFBFD;
+  color: var(--text1);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+ 
+/* ── BACKGROUND ─────────────────────────────── */
+.bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  background: linear-gradient(160deg, #F5F9FF 0%, #FAFAFA 50%, #F0F7FF 100%);
+  overflow: hidden;
+}
+.bg-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(100px); will-change: transform;
+  animation: orb-drift var(--dur, 20s) ease-in-out infinite alternate;
+}
+.orb-1 {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(10,132,255,0.12) 0%, transparent 70%);
+  top: -200px; left: -150px; --dur: 18s;
+}
+.orb-2 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(50,173,230,0.10) 0%, transparent 70%);
+  bottom: -100px; right: -100px; --dur: 22s; animation-delay: -6s;
+}
+.orb-3 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(90,200,250,0.08) 0%, transparent 70%);
+  top: 40%; left: 42%; --dur: 16s; animation-delay: -10s;
+}
+@keyframes orb-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, 25px) scale(1.04); }
+}
+ 
+/* ── LAYOUT ─────────────────────────────────── */
+.page {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 60px 24px;
+  gap: 56px;
+}
+ 
+/* ── HERO ────────────────────────────────────── */
+.hero {
+  text-align: center;
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+ 
+.app-icon {
+  width: 96px; height: 96px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #0A84FF 0%, #32ADE6 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.6rem;
+  margin: 0 auto 28px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.4) inset,
+    0 6px 24px rgba(10,132,255,0.4),
+    0 2px 8px rgba(0,0,0,0.12);
+  position: relative;
+}
+.app-icon::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 60%);
+}
+ 
+.hero-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 14px;
+}
+ 
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text1);
+  margin-bottom: 16px;
+}
+ 
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--text2);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  max-width: 520px;
+  margin: 0 auto 8px;
+}
+ 
+.hero-inst {
+  font-size: 0.76rem;
+  color: var(--text3);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+ 
+/* ── CARDS ───────────────────────────────────── */
+.cards {
+  display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  animation: rise 0.9s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+ 
+.card {
+  width: 300px;
+  background: var(--fill1);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 30px 26px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow 0.3s ease;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+}
+.card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: var(--shadow-lg);
+}
+.card:active { transform: translateY(-2px) scale(0.995); }
+ 
+.card-icon-wrap {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 18px;
+  position: relative;
+}
+.card-icon-wrap::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255,255,255,0.35), transparent);
+}
+.card.public  .card-icon-wrap { background: linear-gradient(145deg, #0A84FF, #32ADE6); }
+.card.science .card-icon-wrap { background: linear-gradient(145deg, #30D158, #5AC8FA); }
+ 
+.card-label {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.card.public  .card-label { background: rgba(10,132,255,0.10);  color: #0A84FF; }
+.card.science .card-label { background: rgba(48,209,88,0.12);   color: #248A3D; }
+.card.methodo .card-icon-wrap { background: linear-gradient(145deg, #5E5CE6, #BF5AF2); }
+.card.methodo .card-label { background: rgba(94,92,230,0.10); color: #5E5CE6; }
+.card.methodo .card-cta { color: #5E5CE6; }
+ 
+.card-title {
+  font-size: 1.2rem; font-weight: 600;
+  letter-spacing: -0.02em; margin-bottom: 8px;
+  color: var(--text1);
+}
+.card-desc {
+  font-size: 0.84rem; color: var(--text2);
+  line-height: 1.6; margin-bottom: 20px;
+}
+.card-cta {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.84rem; font-weight: 500;
+}
+.card.public  .card-cta { color: #0A84FF; }
+.card.science .card-cta { color: #248A3D; }
+ 
+.card-cta svg {
+  width: 14px; height: 14px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.card:hover .card-cta svg { transform: translateX(4px); }
+ 
+/* ── STATS ───────────────────────────────────── */
+.stats {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  background: var(--fill1);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  animation: rise 0.9s 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stat {
+  padding: 18px 32px; text-align: center;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+.stat:last-child { border-right: none; }
+.stat-value {
+  font-size: 1.5rem; font-weight: 700;
+  letter-spacing: -0.04em; color: #0A84FF;
+  margin-bottom: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  font-size: 0.68rem; font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+ 
+/* ── FOOTER ──────────────────────────────────── */
+.footer {
+  position: fixed; bottom: 24px; left: 0; right: 0;
+  text-align: center;
+  font-size: 0.72rem; color: var(--text3);
+  animation: rise 1s 0.3s cubic-bezier(0.22,1,0.36,1) both;
+  pointer-events: none;
+}
+ 
+/* ── ANIMATIONS ──────────────────────────────── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+@media (max-width: 640px) {
+  .page { gap: 40px; padding: 40px 16px; }
+  .card { width: 100%; max-width: 340px; }
+  .stat { padding: 14px 18px; }
+  .stat-value { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+ 
+<div class="bg-canvas">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+</div>
+ 
+<div class="page">
+ 
+  <div class="hero">
+    <div class="app-icon">💧</div>
+    <div class="hero-eyebrow">Beauvaisis · Bassin de l'Oise</div>
+    <h1>VisEauOise</h1>
+    <p class="hero-sub">Surveillance et prédiction de la qualité des eaux de surface</p>
+    <span class="hero-inst">UniLaSalle Beauvais &nbsp;·&nbsp; MIR 2024–2025</span>
+  </div>
+ 
+  <div class="cards">
+    <a href="public.html" class="card public">
+      <div class="card-icon-wrap">🗺️</div>
+      <span class="card-label">Grand public</span>
+      <div class="card-title">Carte &amp; Qualité</div>
+      <div class="card-desc">Visualisez la qualité de l'eau sur une carte interactive avec météo en temps réel pour chaque station.</div>
+      <div class="card-cta">
+        Explorer la carte
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </a>
+ 
+    <a href="analyse.html" class="card science">
+      <div class="card-icon-wrap">📈</div>
+      <span class="card-label">Scientifique</span>
+      <div class="card-title">Analyse &amp; Prédictions IA</div>
+      <div class="card-desc">Graphiques temporels, corrélations, statistiques avancées et prédictions par Prophet, LightGBM, SARIMA et plus.</div>
+      <div class="card-cta">
+        Analyser les données
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </a>
+ 
+    <a href="methodologie.html" class="card methodo">
+      <div class="card-icon-wrap">🔬</div>
+      <span class="card-label">Documentation</span>
+      <div class="card-title">Méthodologie</div>
+      <div class="card-desc">Pipeline de traitement, sources de données, modèles IA, seuils de qualité et mesure de confiance.</div>
+      <div class="card-cta">
+        Voir la méthode
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </a>
+  </div>
+ 
+  <div class="stats">
+    <div class="stat"><div class="stat-value" id="statStations">—</div><div class="stat-label">Stations</div></div>
+    <div class="stat"><div class="stat-value" id="statMeasures">—</div><div class="stat-label">Mesures</div></div>
+    <div class="stat"><div class="stat-value" id="statParams">—</div><div class="stat-label">Paramètres</div></div>
+    <div class="stat"><div class="stat-value" id="statPeriod">—</div><div class="stat-label">Période</div></div>
+    <div class="stat"><div class="stat-value" id="statModels">—</div><div class="stat-label">Modèles</div></div>
+  </div>
+ 
+</div>
+ 
+<div class="footer" id="footerMeta">VisEauOise &nbsp;·&nbsp; Données NAIADES &amp; Open-Meteo</div>
+ 
+<script>
+fetch('../data/processed/predictions.json')
+  .then(r => r.json())
+  .then(d => {
+    const m = d.meta || {};
+    const el = document.getElementById('footerMeta');
+    const date = m.run_at ? new Date(m.run_at).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'}) : '';
+    const parts = ['VisEauOise'];
+    if (m.version) parts.push('v' + m.version);
+    if (date) parts.push('MAJ ' + date);
+    if (m.n_stations) parts.push(m.n_stations + ' stations prédites');
+    el.textContent = parts.join(' · ');
+  })
+  .catch(() => {});
+</script>
+<script src="dashboard-metrics.js"></script>
+ 
+</body>
+</html>

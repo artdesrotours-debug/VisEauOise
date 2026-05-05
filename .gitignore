@@ -1,0 +1,67 @@
+# Donnees brutes et volumineuses
+data/raw/analyses_beauvaisis.csv
+data/raw/analyses_enrichies.csv
+data/raw/analyses_slim.csv
+data/raw/ades_eaux_souterraines.csv
+data/raw/meteo_stations.csv
+data/raw/meteo_zones_cache.csv
+data/raw/meteo_cache_meta.json
+data/raw/meteo_progression.csv
+data/raw/progression_analyses.csv
+data/raw/progression_analyses2.csv
+data/raw/progression_enrichissement.csv
+data/raw/*.log
+
+# Donnees SIG (volumineux)
+data/sig/
+
+# Donnees processed volumineuses (regenerables via le pipeline)
+# Note : utiliser `git add -f` si besoin de versionner pour distribuer
+data/processed/master_table.csv
+data/processed/predictions.json
+
+# Fichiers de predictions archives
+data/processed/predictions_*.json
+data/processed/*.log
+
+# Documents generes (regenerables via docs/generate_*.js)
+docs/node_modules/
+docs/*.docx
+docs/*.pptx
+
+# Archives du projet
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+
+# Environnement virtuel
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Binaire pandoc local
+tools/pandoc/
